@@ -1,4 +1,4 @@
-# Epic and story bodies
+# Initiative, epic and story bodies
 
 Part of the `board-decompose` skill. Read `.gtd/kit/BOARD.md` and the skill's `SKILL.md`
 first. These are the bodies the skill writes; `templates/issues/` holds the same shapes
@@ -42,6 +42,53 @@ A summary, before and after:
 When the server offers `prose_check`, run it on each title and body before `capture` and fix
 every `fail`; weigh each `warn`.
 
+## Initiative
+
+```
+For <who>, <the outcome>. Today <what is wrong>.
+
+## Problem
+<What is wrong or missing today, with links to evidence.>
+
+## Outcome check
+- [ ] <Checkable: what is true when the outcome is reached, beyond "every epic is closed".>
+
+## Scope
+- <What this initiative changes.>
+
+## Out of scope
+- <What it deliberately leaves alone, so no epic drifts into it.>
+
+## Epics
+| # | Epic | Covers | Order |
+| --- | --- | --- | --- |
+| #<n> | <title> | <the part of the outcome it delivers> | 1 |
+
+## Source
+<Link to the document the plan comes from.>
+
+## Decisions
+- <A choice this initiative makes: the Decision concept and the epic whose PR records it.>
+
+## Risks and open questions
+- <Risk or question; who answers it (a needs:* label on the item it blocks).>
+
+## Gates
+- <The gates its epics follow, or none.>
+
+## Context
+<Where this came from, evidence links, revisions and approvals.>
+```
+
+- An initiative holds only epics, never has a PR, and is claimed only to plan it. A person
+  confirms its outcome check.
+- The **Epics** table is the plan in order; the native sub-issues stay the record. Update
+  it when an epic is added, split or dropped, in the same session.
+- An initiative is planned by a person with an agent: the person decides the outcome and
+  the epics, the agent drafts the body and writes nothing the person has not seen. Link
+  each epic with `sub_issue_add`.
+- The same rules as an epic apply to kept text, draft sections and `None.`.
+
 ## Epic
 
 ```
@@ -80,9 +127,12 @@ For <who>, <the outcome>. Today <what is wrong>. <One more line if needed.>
 - G3 walking skeleton: <#n, or skipped (changes an existing, working system)>
 
 ## Context
+Initiative: #<n>, or none (<reason>)
 <Where this came from, evidence links, revisions and approvals.>
 ```
 
+- The `Initiative:` line names the initiative this epic belongs to. With none, it says why
+  (for example: a single epic, no wider plan).
 - The **Stories** table is the plan as approved; the native sub-issues stay the record.
   Update the table when a story is added, split or dropped, in the same session.
 - When you ask for G1, also save the plan as a `plan` issue artifact on the epic

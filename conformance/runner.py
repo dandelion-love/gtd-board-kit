@@ -302,6 +302,7 @@ def retired_kinds_in(profile: dict) -> list[str]:
 
 class StandardKind(Enum):
     """The standard Kinds (repo-context-and-profiles.md, Kinds)."""
+    INITIATIVE = "initiative"
     EPIC = "epic"
     STORY = "story"
     CHORE = "chore"
@@ -335,6 +336,8 @@ def deprecated_filters_in(profile: dict) -> list[str]:
 class KindRule(Enum):
     """The parent rules, in the order a type write checks them (check K1)."""
     RETIRED = "retired-kind"
+    INITIATIVE_TOP = "initiative-is-top"
+    INITIATIVE_EPICS = "initiative-holds-epics"
     EPIC_TOP = "epic-is-top"
     EPIC_STORIES = "epic-holds-stories"
     HOLDS_STEPS = "holds-steps"
@@ -357,7 +360,11 @@ def kind_link_rule(parent: str | None, child: str | None) -> str | None:
     """The rule a sub-issue link from ``parent`` to ``child`` breaks, or None. Kinds are
     Issue Type names or ``kind:`` label values, any case; None is no Kind."""
     p, c = _standard(parent), _standard(child)
-    if c is StandardKind.EPIC:
+    if c is StandardKind.INITIATIVE:
+        return KindRule.INITIATIVE_TOP.value
+    if p is StandardKind.INITIATIVE and c is not StandardKind.EPIC:
+        return KindRule.INITIATIVE_EPICS.value
+    if c is StandardKind.EPIC and p is not StandardKind.INITIATIVE:
         return KindRule.EPIC_TOP.value
     if p is StandardKind.EPIC and (c is StandardKind.FINDING or not str(child or "").strip()):
         return KindRule.EPIC_STORIES.value
@@ -2276,6 +2283,11 @@ def check_kinds(rep: Report, c: Client, tools: dict, sb: Sandbox | None, kind_cm
             return
     epic, story, chore, finding = made["Epic"], made["Story"], made["Chore"], made["Finding"]
     step, step2 = sb.issue("step"), sb.issue("step 2")
+    # Initiative probes need the Issue Type Initiative; without it they are left out alone.
+    initiative = sb.issue("kind initiative")
+    ok_i, _ = set_type(initiative, "Initiative")
+    if not ok_i:
+        initiative = None
 
     # K3: allowed links succeed; each forbidden one refuses, names its rule, links nothing.
     probs = []
@@ -2287,6 +2299,16 @@ def check_kinds(rep: Report, c: Client, tools: dict, sb: Sandbox | None, kind_cm
             probs.append(f"#{parent} > #{child} refused: {text[:60]}")
         elif rule and (ok or rule not in text or child in children(parent)):
             probs.append(f"#{parent} > #{child}: wanted {rule}, got {'a link' if ok else text[:60]}")
+    if initiative:
+        epic2 = sb.issue("kind epic under initiative")
+        set_type(epic2, "Epic")
+        for parent, child, rule in ((initiative, epic2, None), (initiative, story, "initiative-holds-epics"),
+                                    (epic, initiative, "initiative-is-top")):
+            ok, text = link(parent, child)
+            if rule is None and not ok:
+                probs.append(f"#{parent} > #{child} refused: {text[:60]}")
+            elif rule and (ok or rule not in text or child in children(parent)):
+                probs.append(f"#{parent} > #{child}: wanted {rule}, got {'a link' if ok else text[:60]}")
     rep.check("K3", not probs, "; ".join(probs[:3]), "two links made; four refused, each naming its rule")
 
     # K4: issue_type_set checks the new Kind against the parent and the sub-issues.
@@ -2296,6 +2318,11 @@ def check_kinds(rep: Report, c: Client, tools: dict, sb: Sandbox | None, kind_cm
         ok, text = set_type(n, name)
         if ok or rule not in text:
             probs.append(f"#{n} to {name}: wanted {rule}, got {'set' if ok else text[:60]}")
+    if initiative:
+        for n, rule in ((story, "initiative-is-top"), (epic, "initiative-holds-epics")):
+            ok, text = set_type(n, "Initiative")
+            if ok or rule not in text:
+                probs.append(f"#{n} to Initiative: wanted {rule}, got {'set' if ok else text[:60]}")
     # Child side alone: a story with no parent over a step may not become a finding.
     lone, step3 = sb.issue("lone story"), sb.issue("step 3")
     ok_s, text_s = set_type(lone, "Story")

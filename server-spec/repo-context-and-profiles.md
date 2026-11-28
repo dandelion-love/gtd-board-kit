@@ -118,7 +118,8 @@ Kinds of its own (an experiment, a benchmark):
 
 | Kind | Level | Done when |
 | --- | --- | --- |
-| `epic` | Top; holds stories | Every child is closed and its own outcome check passed, confirmed by a person |
+| `initiative` | Top; holds epics only, and never has a PR | Every epic is closed and its own outcome check passed, confirmed by a person |
+| `epic` | Under an initiative, or top; holds stories | Every child is closed and its own outcome check passed, confirmed by a person |
 | `story` | Under an epic | Its acceptance criteria are met and its PR merged by a person |
 | `chore` | Story level: technical work with its own PR (an enabler, tech debt) | Its PR merged and the technical outcome shown |
 | `bug` | Story level | A failing repro now passes and the fix merged |
@@ -156,11 +157,15 @@ no Kind are not standard.
 
 | Rule | A link from parent P to child C refuses when |
 | --- | --- |
-| `epic-is-top` | C is an `epic`. An epic is never a sub-issue |
+| `initiative-is-top` | C is an `initiative`. An initiative is never a sub-issue; any parent is refused |
+| `initiative-holds-epics` | P is an `initiative` and C is not an `epic` (a story, chore, bug, spike, research, finding, domain Kind or no Kind). An initiative holds only epics |
+| `epic-is-top` | C is an `epic` and P is not an `initiative`. An epic's only allowed parent is an initiative |
 | `epic-holds-stories` | P is an `epic` and C is a `finding` or has no Kind. An epic holds story-level work (`story`, `chore`, `bug`, `spike`, `research`, or a domain Kind) |
 | `holds-steps` | P is a `story`, `chore` or `bug` and C has a standard Kind; or P is a `spike` and C has a standard Kind other than `finding`. Their sub-issues are steps, with no Kind and no PR of their own; a spike's finding records its result |
 | `finding-holds-nothing` | P is a `finding`. A finding has no sub-issues |
 | `retired-kind` | (on `issue_type_set`) the new type is a [retired Kind](#kinds), compared without case. The refusal names the Kind that replaces it |
+
+A link is checked in the order the table lists the rules, so an initiative under an initiative breaks `initiative-is-top`, not `initiative-holds-epics`. An initiative is a planning level, not story-level work: it holds epics, and its own parent is never set ([initiatives](../knowledge/decisions/initiatives.md)).
 
 A `research` issue is story-level work or, when it needs several stories, an epic, so it
 may hold any Kind but an epic. A domain Kind as P is not checked.

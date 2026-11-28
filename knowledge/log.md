@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-11-28
+
+* **Added**: initiatives above epics (kit 0.55.0), additive. A planning session could not see a plan that spans several epics and wrote an epic that duplicated it. New Kind `initiative`: a long-lived outcome that holds only epics, with a source document, an ordered epics table and an outcome check a person confirms; it never has a PR. New parent rules `initiative-is-top` and `initiative-holds-epics`; `epic-is-top` keeps its name and now means an epic's only allowed parent is an initiative, and every link allowed before stays allowed. The ready check refuses an initiative as it refuses an epic. `board-decompose` gains an initiative body, an `Initiative:` line in the epic body and a step that reads open initiatives before an epic is written; `board-review` reports an epic that names no initiative and no reason. Conformance adds K1 cases for the new links and type writes, and K3 and K4 probes that run when the owner has the Issue Type `Initiative`. Skills: board-decompose 0.7.0, board-review 0.9.0.
+
 ## 2026-11-22
 
 * **Added**: optional `experiment-evidence:1` discovers the exact receipt on one immutable result line without claiming replay or availability (kit 0.53.0). Conformance adds EE1 and EE2.

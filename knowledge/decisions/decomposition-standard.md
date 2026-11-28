@@ -1,7 +1,7 @@
 ---
 type: Decision
-title: How work decomposes into epics, stories and steps
-description: Epics hold stories, a story holds steps, chores are story-level work, findings are the only result Kind; a read-only ready check, two-part epic done, server-opened PRs and a small gate set keep agents honest.
+title: How work decomposes into initiatives, epics, stories and steps
+description: Initiatives hold epics, epics hold stories, a story holds steps, chores are story-level work, findings are the only result Kind; a read-only ready check, two-part epic done, server-opened PRs and a small gate set keep agents honest.
 tags: [contract, work-items, decomposition]
 status: draft
 generated: { by: claude-code/cloud, at: 2026-11-02T04:45:00Z }
@@ -14,7 +14,8 @@ The owner settled the nine questions that the
 
 ## Levels
 
-1. **Epic, story, step.** An epic holds stories. A story holds **steps**: checklist items
+1. **Initiative, epic, story, step.** An [initiative](initiatives.md) holds only epics
+   and never has a PR. An epic holds stories. A story holds **steps**: checklist items
    (or sub-issues) inside it, with no PR of their own. Feature is a label, not a level.
 2. **Chore is story-level work.** Technical work that has its own PR (an enabler, a
    chore, tech debt) is a story-level issue of Kind `chore`, never a step. This replaces
@@ -68,6 +69,12 @@ The owner settled the nine questions that the
 11. **Kind is an organization Issue Type.** A repo without Issue Types (a personal
     account) uses a `kind:<kind>` label instead, as a fallback only; a repo that has
     types never carries both.
+
+# Amendments
+
+- **Initiatives** ([initiatives](initiatives.md)) add a level above the epic. Where this
+  page says an epic is the top, an epic is the top of its stories, and its only allowed
+  parent is an initiative.
 
 # Consequences
 

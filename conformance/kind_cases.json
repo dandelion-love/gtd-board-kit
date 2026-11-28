@@ -134,6 +134,149 @@
       }
     },
     {
+      "name": "initiative-epic",
+      "what": "an initiative holds an epic",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Epic",
+      "expect": {
+        "allowed": true,
+        "rule": null
+      }
+    },
+    {
+      "name": "initiative-story",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Story",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-chore",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Chore",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-bug",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Bug",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-spike",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Spike",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-research",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Research",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-domain",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Experiment",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-finding",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Finding",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-none",
+      "what": "an initiative holds only epics",
+      "op": "link",
+      "parent": "Initiative",
+      "child": null,
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "initiative-initiative",
+      "what": "an initiative is never a sub-issue, even of an initiative",
+      "op": "link",
+      "parent": "Initiative",
+      "child": "Initiative",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-is-top"
+      }
+    },
+    {
+      "name": "epic-initiative",
+      "what": "an initiative is never a sub-issue",
+      "op": "link",
+      "parent": "Epic",
+      "child": "Initiative",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-is-top"
+      }
+    },
+    {
+      "name": "story-initiative",
+      "what": "an initiative is never a sub-issue",
+      "op": "link",
+      "parent": "Story",
+      "child": "Initiative",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-is-top"
+      }
+    },
+    {
+      "name": "none-initiative",
+      "what": "an initiative is never a sub-issue",
+      "op": "link",
+      "parent": null,
+      "child": "Initiative",
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-is-top"
+      }
+    },
+    {
       "name": "story-none",
       "what": "a story holds a step",
       "op": "link",
@@ -447,6 +590,71 @@
       "expect": {
         "allowed": true,
         "rule": null
+      }
+    },
+    {
+      "name": "type-initiative-with-parent",
+      "what": "an issue with a parent cannot become an initiative",
+      "op": "type",
+      "kind": "Initiative",
+      "parent": "Epic",
+      "children": [],
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-is-top"
+      }
+    },
+    {
+      "name": "type-initiative-over-story",
+      "what": "an initiative cannot hold a story",
+      "op": "type",
+      "kind": "Initiative",
+      "parent": null,
+      "children": [
+        "Story"
+      ],
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
+      }
+    },
+    {
+      "name": "type-initiative-over-epic",
+      "what": "an initiative may hold epics",
+      "op": "type",
+      "kind": "Initiative",
+      "parent": null,
+      "children": [
+        "Epic",
+        "Epic"
+      ],
+      "expect": {
+        "allowed": true,
+        "rule": null
+      }
+    },
+    {
+      "name": "type-epic-under-initiative",
+      "what": "an epic may sit under an initiative",
+      "op": "type",
+      "kind": "Epic",
+      "parent": "Initiative",
+      "children": [],
+      "expect": {
+        "allowed": true,
+        "rule": null
+      }
+    },
+    {
+      "name": "type-finding-under-initiative",
+      "what": "an initiative holds only epics",
+      "op": "type",
+      "kind": "Finding",
+      "parent": "Initiative",
+      "children": [],
+      "expect": {
+        "allowed": false,
+        "rule": "initiative-holds-epics"
       }
     }
   ]
