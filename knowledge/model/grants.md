@@ -167,6 +167,40 @@ is too loose for risky work and too tight for routine work; owner-only labels st
 lowering its own bar, and the author cannot be its own reviewer. After a merged change fails a live check, the agent adds the grant's revoke label
 to the item, so a bad merge stops further ones.
 
+## Takeover grant
+
+An owner may let one agent take over another agent's claim while its lease is still live,
+which is otherwise refused. It is `### takeover: <name>` under `## Takeover grants`:
+
+```
+## Takeover grants
+
+### takeover: <name>
+- grantee: agent:builder-v2
+- holders:
+  - agent:builder
+- expires: 2026-12-31
+- granted_by: <owner login>
+- date: 2026-11-29
+- link: <url where the owner granted it>
+```
+
+`holders` is a list of principals, or the single value `any-agent` (any `agent:*` holder,
+never a person). Required: `grantee` (an `agent:*` principal), `holders`, `expires`
+(`YYYY-MM-DD`, UTC; the grant stops after that day), `granted_by`, `date` and `link`. A
+block missing one, or with a bad date, counts for nothing and the refusal says why;
+`example-*` names are skipped. It counts only if the PR that introduced that exact block was
+approved by `granted_by` on its final head, or authored and merged by `granted_by`
+([owner approval](#owner-approval-of-a-grant)). The owner revokes it by deleting the block in
+a later PR; it also ends when `expires` passes.
+
+The server checks this when the `grantee` calls `item_claim` on an item held under a live
+lease, and writes the claim with `takeover_of` and `grant` (the block's name). A caller that
+is not the `grantee`, or a holder outside `holders`, is refused as without a grant. A
+takeover counts one interruption like any other. The owner's other route is
+`item_claim_clear`, which ends the holder's claim without naming a grantee. See
+[takeover under a grant](../../server-spec/claim-records.md#takeover-under-a-grant).
+
 # Why
 
 Owner approval closes the hole found on 2026-11-04: a grant whose only record was text

@@ -44,9 +44,9 @@ A record comment is human-readable Markdown with one marker at the end:
 
 | `event` | Written by tool | Fields beyond `v`, `by`, `t` |
 | --- | --- | --- |
-| `claim` | `item_claim` | `lease_until`, `takeover_of` (principal or null), `mandate`, `interruptions?` (informational, below) |
+| `claim` | `item_claim` | `lease_until`, `takeover_of` (principal or null), `grant?` (the name of the [takeover grant](../knowledge/model/grants.md#takeover-grant) that let it take a live lease), `mandate`, `interruptions?` (informational, below) |
 | `renew` | `item_renew` | `lease_until` |
-| `release` | `item_release` | the [closing note](#the-closing-note) parts `done`, `left`, `decided`, `set_aside`; `remaining` (the old name of `left`), `next`, `handoff_to` (principal, role, `any`, or null) |
+| `release` | `item_release` | the [closing note](#the-closing-note) parts `done`, `left`, `decided`, `set_aside`; `remaining` (the old name of `left`), `next`, `handoff_to` (principal, role, `any`, or null); `cleared?` (the holder an owner ended, written only by `item_claim_clear`, [below](#owner-clear)) |
 | `report` | `item_report` | `state` (or null), `note`, `attention` (or null), `needs` (when `attention`), `links`, optionally the four closing note parts, `answering?` (the comment id of the attention it answers, with `note` the person's words), `decision?` (`retry` or `hold`, with `answering`), and on an [interruption question](#the-interruption-limit) `escalation` and `count` |
 | `backlog` | `backlog_decide` | `decision` (`promote`, `park` or `drop`), `note?`; the fold ignores it for the claim and keeps the latest one whose `by` is an owner as `backlog` |
 | `stop` | `item_stop` | `wind_down_until`, `reason?` |
@@ -223,9 +223,9 @@ Walk record comments in ascending comment id (GitHub assigns ids in creation ord
 
 | Record | Effect |
 | --- | --- |
-| `claim` | Unless a stop is in effect: if there is no holder, or the record's `takeover_of` equals the holder **and** the holder's `lease_until` is before this record's time: the record's `by` becomes holder; take its lease, id, mandate; clear `handoff_to` and `last_report`; a takeover also counts one interruption and sets `previous_holder`. Otherwise (or during a stop) it is a **lost claim** (listed, no effect) |
+| `claim` | Unless a stop is in effect: if there is no holder, or the record's `takeover_of` equals the holder **and** either the holder's `lease_until` is before this record's time **or** the record carries a non-empty `grant`: the record's `by` becomes holder; take its lease, id, mandate; clear `handoff_to` and `last_report`; a takeover also counts one interruption and sets `previous_holder`. Otherwise (or during a stop) it is a **lost claim** (listed, no effect) |
 | `renew` | If `by` is the holder: `lease_until` takes the record's value |
-| `release` | If `by` is the holder: clear holder, lease, claim, mandate, last report; `handoff_to` takes the record's value; the closing note and `previous_holder` are set |
+| `release` | If `by` is the holder: clear holder, lease, claim, mandate, last report; `handoff_to` takes the record's value; the closing note and `previous_holder` are set. If the record carries `cleared` equal to the holder and `by` is an owner: the same, ending that holder's claim (the closing note parts stay the holder's last report's); a `cleared` release by anyone else is ignored |
 | `report` | `attention` becomes this record's question (or clears, if it has none; a record with `answering` clears the attention it names and is kept as `answered`; `decision` `retry` restarts the interruption count; if the holder's report that asked it set `state`, `last_report` and `last_note` return to the values they had just before that report, unless a later holder report with `state` replaced them). If `by` is the holder and `state` is set: `last_report` and `last_note` take its values (the fold keeps the values they replace, for an `answering` record); `dropped` then releases as above. Closing note parts on a holder's report are kept for the lease |
 | `stop`, `stop_clear` | `stop` starts a stop if none is in effect; `stop_clear` ends it |
 
@@ -245,12 +245,29 @@ number), `previous_holder` (a principal or null), `closing_note`
 (`{by, done, left, decided, set_aside}`, each part a string, with `none` and `none recorded`
 as above) and `stop` (`{state, by, at, wind_down_until, reason, overdue}`, or null). A server with [backlog review](tools.md#backlog-review) also returns `backlog` (`{decision, at, by, note}`, or null).
 
+## Takeover under a grant
+
+A claim on an item held under a **live** lease is lost, unless the caller is the `grantee` of
+a counting, unexpired [takeover grant](../knowledge/model/grants.md#takeover-grant) on the
+item's repo whose `holders` include the current holder. The server verifies that **before**
+writing, then writes the claim with `takeover_of` the holder and `grant` the block's name; the
+fold trusts the record because only record authors count. It counts one interruption and sets
+`previous_holder` as any takeover does, and the comment says "Taken over from <holder> under
+takeover grant <name>". Without a grant the claim is refused as before.
+
+## Owner clear
+
+`item_claim_clear` (tools.md) writes one signed `release` record with `by` an owner principal,
+`cleared` the holder it ends, the reason, and no handoff. The fold ends that holder's claim as
+the holder's own release would. A `cleared` release from a principal that is not an owner is
+conversation: it has no effect.
+
 ## Claiming safely without a lock
 
 GitHub has no compare-and-set on issues, so a claim is optimistic:
 
 1. Fold. Refuse if someone else holds an unexpired lease, or the caller already holds it.
-2. Post the claim record (with `takeover_of` when the lease has run out).
+2. Post the claim record (with `takeover_of` when the lease has run out, or with `takeover_of` and `grant` under a takeover grant).
 3. Fold again. If the winning claim is not the one just posted, **delete** the posted
    comment and refuse, naming the winner.
 
