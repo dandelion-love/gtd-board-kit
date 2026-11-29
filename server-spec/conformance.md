@@ -70,6 +70,9 @@ reports pass, fail, skip or manual for every id below.
 | C22 | (needs `answering` on `item_report`) After `item_report` with `attention`, `item_report` with `answering` = that record's comment id and a `note` succeeds from any caller; `item_get` then shows `attention` null. A second `answering` of the same id, an `answering` of an unknown id, and an `answering` with no `note` each refuse with a message naming `answering`. When the question was asked by the holder with `state` `waiting` after a `progress` report, the answer also returns `last_report` to that `progress` report |
 | C23 | (needs `interruption_limit` in `item_get`) A fresh item shows `interruption_limit` as a whole number of 1 or more and `escalation` null. `item_report` with `decision` and no `answering` refuses naming `answering`, and `decision` other than `retry` or `hold` refuses |
 | C24 | (the runner checks the first sentence; the rest is by hand, with an owner's token) `item_report` with `decision` `retry` or `hold` and an `answering` from a token that is not an owner refuses `owner-required` and records nothing; the runner passes the check on that refusal and reports the retry-path steps below as skipped, not failed. With the limit reached by abandoned leases, the next claim refuses `interruption-limit` and posts one question for the owner; a second claim refuses and posts nothing; the item is not offered to an unpointed pickup; `answering` with `decision` `retry` resets `interruptions` to 0, clears `escalation` and a claim succeeds; a different answer leaves `escalation` `held` and claims still refuse; a later `answering` with `decision` `retry` naming the held `escalation.comment_id` succeeds, resets `interruptions` and offers the item again; a second `retry` of the same id then refuses |
+| C25 | (by hand) The grantee of a takeover grant claims an item held under a live lease: the claim wins, the record names `takeover_of` and `grant`, `interruptions` rises by 1 and `previous_holder` names the holder. An agent with no grant, or a holder outside the grant's `holders`, is refused as before and nothing is written |
+| C26 | (by hand) A takeover grant counts only with every field and valid dates, an introducing PR approved by `granted_by` on its final head (or authored and merged by `granted_by`), and an unexpired date; any other block counts for nothing and the refusal says why. `example-*` names are skipped; deleting the block revokes it |
+| C27 | (by hand, owner) `item_claim_clear` on a held item writes one `release` with `cleared` and no `handoff_to`, and `item_get` shows no holder; a caller that is not an owner is refused `owner-required` and nothing is written; an item nobody holds refuses ("nothing to clear") |
 
 C13 fixtures (records in comment order, times in minutes from zero, "now" is minute 200):
 
@@ -101,6 +104,10 @@ C13 fixtures (records in comment order, times in minutes from zero, "now" is min
 | x | `stop` by the owner; `stop_clear` by a non-owner; claim A | the clear is ignored: claim lost, `at-rest` |
 | y | claim A to 60; A renews at 90 to 300; now is 200 | holder A, not stale, `interruptions` 0 (the count is not monotonic) |
 | z | claim A; A reports `progress`; A asks with `state` `waiting` (comment 3); B reports `answering` 3 | holder A, `last_report` `progress`, no attention |
+| aa | claim A to 300; claim B at 100 `takeover_of` A with `grant` | holder B, `interruptions` 1, `previous_holder` A |
+| ab | claim A to 300; claim B at 100 `takeover_of` A, no `grant` | holder A, B in `lost_claims` |
+| ac | claim A to 300; release by an owner at 100 with `cleared` A | no holder, `previous_holder` A |
+| ad | claim A to 300; release by a non-owner at 100 with `cleared` A | holder A (the clear is ignored) |
 
 The fixtures name `owners` (the principals whose `stop` and `stop_clear` count); a fold gets them as a second input. The fold result keys the cases read besides the first five are `interruptions`,
 `previous_holder`, `closing_by`, `closing_parts` (the four parts in the order `done`,

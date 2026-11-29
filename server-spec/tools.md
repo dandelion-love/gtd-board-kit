@@ -65,7 +65,7 @@ can still let go of an item a person closed to stop it (a standing lane's fast s
 | Tool | Class | Further arguments | Refuses when |
 | --- | --- | --- | --- |
 | `item_get` | read | none | never, for an allowlisted issue |
-| `item_claim` | work | `basis` (`explicit` or `inferred`, default `explicit`), `asked_by` (required for `explicit`), `pointed_in?`, `lease?` (default `2h`, max `72h`), `branch?`, `purpose?` (`work` or `review`, default `work`), `session?`, `handoff?`, `project?` | someone else holds an unexpired lease (a `review` claim naming `handoff`, the head review handoff addressed to the caller, is the one exception: it sits beside the holder's claim, [milestone handoff](milestone-handoff.md#authority), and is refused `self-review` from the holder's session); `session` longer than 200 characters; `review` and **any** of: `inferred`; no `session`; `session` equal to the `mandate.session` of an earlier `work` claim on the issue (below); `branch` is not a valid branch name (below); the caller already holds it ("use item_renew"); the item has reached the [interruption limit](claim-records.md#the-interruption-limit) and its owner has not answered `retry` (`interruption-limit`, naming the open question); `inferred` and **any** of: no `agent-ready` label; an `agent:<x>` label names a runtime other than the caller's (`agent:any` is fine; `agent:human` always refuses); a `needs:*`, `blocked` or `agent-proposed` label; the board (when `project` is given and readable) has a `Size` that is not in the profile's `pickup_sizes`, or no Size at all |
+| `item_claim` | work | `basis` (`explicit` or `inferred`, default `explicit`), `asked_by` (required for `explicit`), `pointed_in?`, `lease?` (default `2h`, max `72h`), `branch?`, `purpose?` (`work` or `review`, default `work`), `session?`, `handoff?`, `project?` | someone else holds an unexpired lease and the caller has no counting [takeover grant](../knowledge/model/grants.md#takeover-grant) naming that holder (a `review` claim naming `handoff`, the head review handoff addressed to the caller, is the one exception: it sits beside the holder's claim, [milestone handoff](milestone-handoff.md#authority), and is refused `self-review` from the holder's session); `session` longer than 200 characters; `review` and **any** of: `inferred`; no `session`; `session` equal to the `mandate.session` of an earlier `work` claim on the issue (below); `branch` is not a valid branch name (below); the caller already holds it ("use item_renew"); the item has reached the [interruption limit](claim-records.md#the-interruption-limit) and its owner has not answered `retry` (`interruption-limit`, naming the open question); `inferred` and **any** of: no `agent-ready` label; an `agent:<x>` label names a runtime other than the caller's (`agent:any` is fine; `agent:human` always refuses); a `needs:*`, `blocked` or `agent-proposed` label; the board (when `project` is given and readable) has a `Size` that is not in the profile's `pickup_sizes`, or no Size at all |
 | `item_renew` | work | `lease?`, `project?` | the caller is not the holder |
 | `item_release` | work | `done?`, `left?`, `decided?`, `set_aside?`, `remaining?` (alias of `left`), `next?`, `handoff_to?`, `project?` | the caller is not the holder; `left` and `remaining` both given with different values |
 | `item_report` | work | `state?`, `note?`, `attention?`, `needs?`, `links?` (URL list), `done?`, `left?`, `decided?`, `set_aside?`, `answering?`, `decision?` (`retry` or `hold`), `project?` | `decision` without `answering`, or not one of the two words; `decision` (`retry` or `hold`) from a principal that is not an owner (`owner-required`, checked after the two refusals before it, nothing recorded; a server with no owners configured refuses every one); none of `state`, `attention`, `note` given; `state` not in the six words; `state` from a non-holder; `attention` without `needs`, or `needs` not a `needs:*` value of the repo's profile; `answering` with no `note`, with `attention`, or naming a comment that is not the item's open attention (`not-open-attention`, listing the open one's id, or saying there is none), except `decision` `retry` naming the item's escalation when its attention is no longer open, held or cleared by an unrelated report ([interruption limit](claim-records.md#the-interruption-limit)) |
@@ -77,6 +77,16 @@ branch itself. A valid name is 1 to 200 characters of letters, digits, `.`, `_`,
 `/`; it does not start with `-` or `/`, end with `/`, `.` or `.lock`, or contain `..` or
 `//`. Each call claims **one** item; claiming several stories for one branch is one call
 per story (see [claim records](claim-records.md#several-items-one-branch)).
+
+**Takeover under a grant.** When the caller is the `grantee` of a counting, unexpired takeover
+grant on the item's repo whose `holders` include the current holder (or `any-agent` and the
+holder is an `agent:*` principal, never a person), a claim on a live lease succeeds: the server
+writes it with `takeover_of` the holder and `grant` the block's name, and the comment says
+"Taken over from <holder> under takeover grant <name>". A grant counts only as
+[grants.md](../knowledge/model/grants.md#takeover-grant) says (owner approval, every field,
+not expired); one that does not refuses the claim and says why. Without a grant, or with a
+holder outside its scope, the claim refuses as above. `item_claim_clear` is the owner's other
+route.
 
 **Review claims.** `purpose="review"` claims an item to review it (the kit's
 `board-review` skill), not to build it. It is a normal claim: one holder, a lease, the
@@ -279,7 +289,7 @@ that offers the capability uses the name.
 | Issue artifacts | `issue_artifact_list`, `issue_artifact_get` (read); `issue_artifact_create`, `issue_artifact_update` (work) | Evidence and plans kept on an issue as GitHub issue artifacts. See [issue artifacts](#issue-artifacts) |
 | Pull requests | `pr_open`, `pr_review`, `pr_review_reply` (work); optional `pr_merge` (work) | Opening a pull request under the server's own identity for the agent that asked, so the owner can review and approve it, and reviewing one or answering its review threads, signed. See [opening pull requests](#opening-pull-requests) and [reviewing pull requests](#reviewing-pull-requests) |
 | Comment edits | `comment_update` (work): `repo`, `comment_id`, `body`, `session?`; `comment_redact` (work): `repo`, `comment_id`, `find`, `replace`, `session?` | Correcting a comment the server wrote, through the server, so the edit is signed instead of made with `gh` under a person's credentials. See [editing comments](#editing-comments) |
-| Stop | `item_stop` (work): `repo`, `number`, `reason?`, `wind_down?`, `session?`; `item_stop_clear` (work): `repo`, `number`, `note?`, `session?` | The owner asks a worker to wind down, as a signed record the server checks the owner for, mirrored by a label. See [stopping an item](#stopping-an-item) |
+| Stop | `item_stop` (work): `repo`, `number`, `reason?`, `wind_down?`, `session?`; `item_stop_clear` (work): `repo`, `number`, `note?`, `session?`; `item_claim_clear` (work): `repo`, `number`, `reason` | The owner asks a worker to wind down, as a signed record the server checks the owner for, mirrored by a label. See [stopping an item](#stopping-an-item) |
 | Stale done | `stale_done` (read): `repo`, `number?`, `branches?`, `limit?`; `item_close_done` (work): `repo`, `number`, `branches?`, `session?` | Finding open items whose merged work meets every acceptance criterion, and closing one only when the server's own check says so. See [closing finished items](#closing-finished-items) |
 | Stall check | `stall_check` (read): `repo?`, `mode?`, `silent_after?`, `handoff_after?`, `limit?`, `project?` | Listing the open items nobody is moving: a live claim with no recent report, a handoff nobody holds, an expired claim never released and a leftover status label, and saying when a person must act. Started by hand, never by a scheduler. See [checking for work that stands still](#checking-for-work-that-stands-still) |
 | Backlog review | `backlog_review` (read): `repo?`, `mode?`, `limit?`, `project?`; `backlog_decide` (work): `repo`, `number`, `decision`, `note?`, `session?` | A regular review of open items by Priority and age, and the owner's promote, park or drop recorded on the item with its date. Started by hand, never by a scheduler. See [backlog review](#backlog-review) |
@@ -384,6 +394,13 @@ and refuse a pull request and a closed issue.
 | --- | --- | --- | --- |
 | `item_stop` | work | `reason?` (at most 500 characters), `wind_down?` (a duration from `5m` to `24h`, default `30m`), `session?`, `project?` | the folded item as `item_get` does, plus `event`, `comment_url`, `stop` and `warnings` |
 | `item_stop_clear` | work | `note?`, `session?`, `project?` | the same |
+| `item_claim_clear` | work | `reason` (required), `session?`, `project?` | the caller is not an owner principal (`owner-required`, nothing written); nobody holds the item ("nothing to clear") |
+
+`item_claim_clear` ends the current holder's claim at the owner's word. It checks the owner as
+`item_stop` does, from the verified principal and failing closed, writes one signed `release`
+record (`by` the owner, `cleared` the holder, `reason`, no `handoff_to`), and returns the
+folded item as `item_get` does, plus `event` and `comment_url`. It is not a stop: the item
+can be claimed again at once. See [owner clear](claim-records.md#owner-clear).
 
 - **Owner check.** The server checks the caller against the item's owner: the repo owner's
   principal, or a principal the owner named for the item's profile. Any other caller, an

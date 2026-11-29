@@ -246,6 +246,42 @@
         {"event": "report", "by": "agent:b", "t": 30, "answering": 3, "note": "Yes."}
       ],
       "expect": {"holder": "agent:a", "last_report": "progress", "attention_by": null}
+    },
+    {
+      "name": "aa",
+      "says": "a granted takeover of a live lease wins",
+      "records": [
+        {"event": "claim", "by": "agent:a", "t": 0, "lease_until": 300},
+        {"event": "claim", "by": "agent:b", "t": 100, "lease_until": 400, "takeover_of": "agent:a", "grant": "route"}
+      ],
+      "expect": {"holder": "agent:b", "lease_until": 400, "stale": false, "interruptions": 1, "previous_holder": "agent:a", "lost_claims": 0}
+    },
+    {
+      "name": "ab",
+      "says": "a claim on a live lease with no grant is lost",
+      "records": [
+        {"event": "claim", "by": "agent:a", "t": 0, "lease_until": 300},
+        {"event": "claim", "by": "agent:b", "t": 100, "lease_until": 400, "takeover_of": "agent:a"}
+      ],
+      "expect": {"holder": "agent:a", "lease_until": 300, "stale": false, "interruptions": 0, "previous_holder": null, "lost_claims": 1}
+    },
+    {
+      "name": "ac",
+      "says": "an owner clear ends the holder's claim",
+      "records": [
+        {"event": "claim", "by": "agent:a", "t": 0, "lease_until": 300},
+        {"event": "release", "by": "person:owner", "t": 100, "cleared": "agent:a", "reason": "stuck"}
+      ],
+      "expect": {"holder": null, "previous_holder": "agent:a", "interruptions": 0, "handoff_to": null}
+    },
+    {
+      "name": "ad",
+      "says": "a clear by a non-owner is ignored",
+      "records": [
+        {"event": "claim", "by": "agent:a", "t": 0, "lease_until": 300},
+        {"event": "release", "by": "agent:b", "t": 100, "cleared": "agent:a", "reason": "stuck"}
+      ],
+      "expect": {"holder": "agent:a", "lease_until": 300, "stale": false, "previous_holder": null}
     }
   ]
 }

@@ -188,7 +188,7 @@ PRESETS = ("desk", "read", "work", "full")
 
 # The preset class of every tool the spec classes (transport-and-identity.md, tools.md).
 CLASS = {"whoami": "desk"}
-CLASS.update(dict.fromkeys(("item_stop", "item_stop_clear"), "work"))
+CLASS.update(dict.fromkeys(("item_stop", "item_stop_clear", "item_claim_clear"), "work"))
 CLASS.update(dict.fromkeys((
     "profile_list", "profile_get", "project_get", "project_items", "project_item_find",
     "project_views_list", "list_next_actions", "issue_list", "issue_blocked_by_list",
@@ -743,7 +743,8 @@ def reference_fold(comments: list[dict], now: str, owners: list[str] | None = No
         elif ev == "stop_clear":
             stop = None
         elif ev == "claim":
-            takeover = holder is not None and rec.get("takeover_of") == holder and lease and at and lease < at
+            takeover = holder is not None and rec.get("takeover_of") == holder and (
+                (lease and at and lease < at) or bool(rec.get("grant")))
             if stop is None and (holder is None or takeover):
                 if takeover:
                     taken += 1
@@ -753,6 +754,12 @@ def reference_fold(comments: list[dict], now: str, owners: list[str] | None = No
                 asked = None
             else:
                 lost += 1
+        elif ev == "release" and rec.get("cleared") is not None:
+            if holder is not None and rec["cleared"] == holder and owners is not None and by in owners:
+                previous, ended = holder, {"by": holder, "parts": cur}
+                holder = lease = last_report = cur = None
+                asked = None
+                handoff = None
         elif ev == "renew" and by == holder:
             lease = _ts(rec.get("lease_until")) or lease
         elif ev == "release" and by == holder:
@@ -4054,6 +4061,16 @@ def _connector_run(rep: Report, base: str, meta: dict, cb: Loopback, name: str, 
 MANUAL = {
     "T4": "sign in through the connector as an identity not on the allowlist; every call must be refused",
     "C4": "claim with lease 1m, wait two minutes, claim as a second principal: the record names takeover_of",
+    "C25": "(by hand) the grantee of a takeover grant claims an item held under a live lease: the claim wins with "
+           "takeover_of and grant, interruptions rises by 1, previous_holder names the holder, and the comment "
+           "says it was taken over under that grant; an agent with no grant, or a holder outside the grant's "
+           "holders, is refused as before and nothing is written",
+    "C26": "(by hand) a takeover grant counts only when it has every field with valid dates, was introduced by a "
+           "PR approved by granted_by on its final head (or authored and merged by granted_by), and has not "
+           "expired; any other block counts for nothing and the refusal says why; deleting the block revokes it",
+    "C27": "(by hand, owner) item_claim_clear on a held item writes one release with cleared and no handoff and "
+           "the item shows no holder; a non-owner is refused owner-required and nothing is written; an item "
+           "nobody holds refuses nothing-to-clear",
     "C10": "with record authors configured, paste a claim record from another account: item_get ignores it",
     "C21": "claim with lease 1m, wait two minutes: item_get shows stale and interruptions 1; a takeover by a "
            "second principal keeps interruptions at 1, names previous_holder and shows the abandoned "

@@ -242,7 +242,7 @@ for cid in sorted(spec_ids - runner_ids):
          "(run it, or list it as manual)")
 for cid in sorted(runner_ids - spec_ids):
     fail(f"conformance/runner.py reports {cid}, which server-spec/conformance.md does not define")
-fold_table = set(re.findall(r"^\| ([a-z]) \|", conf_md, re.M))
+fold_table = set(re.findall(r"^\| ([a-z]{1,2}) \|", conf_md, re.M))
 fold_json = {c["name"] for c in json.loads((ROOT / "conformance" / "fold_cases.json").read_text())["cases"]}
 if fold_table != fold_json:
     fail(f"C13 fixture table {sorted(fold_table)} differs from fold_cases.json {sorted(fold_json)}")

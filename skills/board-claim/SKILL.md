@@ -3,13 +3,13 @@ name: board-claim
 description: Claim a board item, work it on a gtd/issue-N branch and hand it back as a PR, keeping the board current through the gtd MCP server. Use when starting work on a GitHub issue in a repo that has gtd-board-kit, pointed at it or picked with board-pickup.
 metadata:
   author: gtd-board-kit
-  version: 0.14.0
+  version: 0.15.0
 ---
 
 # Claim an item and work it
 
-Read `.gtd/kit/BOARD.md`, then `.gtd/BOARD.local.md` if it exists, first if you have not
-this session; the local file wins over anything below. `repo`, `profile` and
+Once per session read `.gtd/kit/BOARD.md`, then `.gtd/BOARD.local.md` if it exists; the
+local file wins over anything below. `repo`, `profile` and
 `project` come from `.github/gtd-context.json` and the origin remote (see `board-pickup`).
 
 ## 1. Claim before touching anything
@@ -23,10 +23,10 @@ item_claim(repo, number, basis, asked_by, pointed_in, lease="2h", branch, sessio
 - `inferred`: an unpointed `agent-ready` pull. The server refuses unless the board Size is
   XS, S or M and no `agent:<x>` names someone else. **On refusal, do not retry as
   `explicit`** unless someone really pointed you at it: pick another item or ask.
-- Held: leave it.
+- Held: leave it; take a live claim over only under an owner's takeover grant (`grants.md`).
 - Lease: enough for the work, up to 72h; renew it.
 - `branch`: where its commits land (`gtd/issue-<number>`, or the combined branch).
-- `session`: one name for this session; no session reviews its own work.
+- `session`: one name for this session; none reviews its own work.
 - `model`, `reasoning`: self-reported; omit when unknown.
 - **Taking over** (`previous_holder` set, or `interruptions` above 0): read `closing_note`
   and `interruptions` in `item_get` first. Start from `left`, keep `decided`, skip
@@ -68,7 +68,7 @@ A grant on a branch, issue or comment counts for nothing; never add or widen one
 
 ## 4. Hand back
 
-1. Push the branch. If the server lists `pr_open`, open the PR with it:
+1. Push the branch. If the server lists `pr_open`, use it:
    `pr_open(repo, head=<branch>, base, title, body, issues=[every story it carries], closes)`.
    - `closes=true` only when the work is verified (tests run, evidence in the body) and
      `base` is the default branch. Into a combined branch: `closes=false`.
@@ -79,18 +79,17 @@ A grant on a branch, issue or comment counts for nothing; never add or widen one
    - List every item the PR finishes in `issues`, or it stays open.
    - No issue of its own (a register line): claim the experiment's issue or the
      repo's standing chore item (`.gtd/BOARD.local.md`).
-2. No `pr_open` on the server: open it with your own GitHub tool, `Refs #<number>` for
+2. No `pr_open`: open it with your own GitHub tool, `Refs #<number>` for
    each story (`Closes` only if `closes=true`), and say so in the ready report.
 3. `issue_labels(add=["waiting-for-review"], remove=["agent-running"], …)` and, without a
-   bridge, set Status to the review column. Add `agent-review` too to ask another
+   bridge, set Status to the review column. Add `agent-review` to ask another
    session to review it (`board-review`).
 4. `item_report(state="ready", note="PR open: <one line>", links=[<PR url>])`.
 5. Only under an owner-approved merge grant covering every changed file (a standing
    grant: only when its `grants.md` conditions hold): `pr_merge`. No `pr_merge`, no merge. Report the merged link;
    a live check failing after a merge: add the grant's revoke label to that item. Never
    set `risk:*` labels (propose a level in a comment).
-6. `item_release(repo, number, done, left, decided, set_aside, next, project)` (no `left` in the
-   schema? pass `remaining`), or keep holding (renew)
+6. `item_release(repo, number, done, left, decided, set_aside, next, project)` (no `left`? pass `remaining`), or keep holding (renew)
    to answer review comments yourself (`activity_since`): each finding with
    `pr_review_reply(…, resolve=true)` (what changed, the commit), a PR note with
    `issue_comment`. Your own GitHub tool only if neither is offered (unsigned).
