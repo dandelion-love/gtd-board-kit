@@ -3,7 +3,7 @@ name: board-sweep
 description: Sweep a repo's board for stale state - expired claims, leftover status labels, merged-but-open items, unchecked deploys, unheld handoffs, orphans of a retired mechanism, look-alike pairs - through the gtd MCP server. Use when asked to sweep, tidy or check the board's hygiene, or when a board reads out of date. Closes only with evidence; judgement goes to a person.
 metadata:
   author: gtd-board-kit
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Sweep the board
@@ -14,7 +14,8 @@ The traps, detectors and owners are in `.gtd/kit/knowledge/decisions/stale-state
 
 ## 1. Read first; write nothing
 
-1. `stall_check(repo)`: `silent-claim` and `unheld-handoff` (T5).
+1. `stall_check(repo)`: `silent-claim`, `unheld-handoff` (T5), `expired-claim` (T1) and
+   `stale-label` (T2), where the server lists them; otherwise step 3 finds T1 and T2.
 2. `stale_done(repo)`: merged but open (T3). Honour a `## Stale done` block in
    `.gtd/BOARD.local.md` (`sweep: off` means report, never close).
 3. `issue_list` open items with `agent-running`, `waiting-for-review`, `blocked`; then
