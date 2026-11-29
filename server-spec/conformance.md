@@ -301,14 +301,14 @@ only as empty or not, because its wording is the server's own). The reference is
 A server that lists `sub_issue_add` or `issue_type_set` in `tools/list` must also pass
 these ([parent rules](repo-context-and-profiles.md#kinds)). K3 and K4 need a sandbox repo
 whose owner has the Issue Types `Epic`, `Story`, `Chore`, `Spike` and `Finding`; without
-them they are skipped.
+them they are skipped. The initiative probes also need `Initiative` and are skipped alone without it.
 
 | Id | Check |
 | --- | --- |
 | K1 | The golden cases below, fed to the server's own Kind logic (`--kind-cmd`), give the stated answer and rule |
 | K2 | `issue_type_set` with `Task`, `question` and `DECISION` each refuses and names `retired-kind`, whether or not the owner has such a type |
-| K3 | `sub_issue_add` links a story under an epic and a step (no Kind) under a story; it refuses a step under an epic (`epic-holds-stories`), a chore under a story (`holds-steps`), an epic under a story (`epic-is-top`) and a step under a finding (`finding-holds-nothing`), each refusal naming its rule and leaving no link |
-| K4 | `issue_type_set` checks the new Kind against the issue's parent and its sub-issues: a story under an epic refuses `Finding` (`epic-holds-stories`) and `Epic` (`epic-is-top`); a step under a story refuses `Chore` (`holds-steps`); a story with no parent and a step under it refuses `Finding` (`finding-holds-nothing`, the sub-issue side alone); a refused write leaves the type as it was |
+| K3 | `sub_issue_add` links a story under an epic and a step (no Kind) under a story; it refuses a step under an epic (`epic-holds-stories`), a chore under a story (`holds-steps`), an epic under a story (`epic-is-top`) and a step under a finding (`finding-holds-nothing`), each refusal naming its rule and leaving no link; when the owner also has the Issue Type `Initiative`: an epic under an initiative links, and a story under an initiative (`initiative-holds-epics`) and an initiative under an epic (`initiative-is-top`) refuse |
+| K4 | `issue_type_set` checks the new Kind against the issue's parent and its sub-issues: a story under an epic refuses `Finding` (`epic-holds-stories`) and `Epic` (`epic-is-top`); a step under a story refuses `Chore` (`holds-steps`); a story with no parent and a step under it refuses `Finding` (`finding-holds-nothing`, the sub-issue side alone); a refused write leaves the type as it was; when the owner also has `Initiative`: an issue with a parent refuses `Initiative` (`initiative-is-top`), and an issue holding a story refuses it (`initiative-holds-epics`) |
 
 K1 cases ([kind_cases.json](../conformance/kind_cases.json); a Kind is an Issue Type name
 or a `kind:` label value, any case; a type case names the issue's parent, if it has one,
@@ -328,6 +328,19 @@ and its sub-issues):
 | `research-epic` | Research holds Epic | refused: `epic-is-top` |
 | `epic-finding` | Epic holds Finding | refused: `epic-holds-stories` |
 | `epic-none` | Epic holds no Kind | refused: `epic-holds-stories` |
+| `initiative-epic` | Initiative holds Epic | allowed |
+| `initiative-story` | Initiative holds Story | refused: `initiative-holds-epics` |
+| `initiative-chore` | Initiative holds Chore | refused: `initiative-holds-epics` |
+| `initiative-bug` | Initiative holds Bug | refused: `initiative-holds-epics` |
+| `initiative-spike` | Initiative holds Spike | refused: `initiative-holds-epics` |
+| `initiative-research` | Initiative holds Research | refused: `initiative-holds-epics` |
+| `initiative-domain` | Initiative holds Experiment | refused: `initiative-holds-epics` |
+| `initiative-finding` | Initiative holds Finding | refused: `initiative-holds-epics` |
+| `initiative-none` | Initiative holds no Kind | refused: `initiative-holds-epics` |
+| `initiative-initiative` | Initiative holds Initiative | refused: `initiative-is-top` |
+| `epic-initiative` | Epic holds Initiative | refused: `initiative-is-top` |
+| `story-initiative` | Story holds Initiative | refused: `initiative-is-top` |
+| `none-initiative` | no Kind holds Initiative | refused: `initiative-is-top` |
 | `story-none` | Story holds no Kind | allowed |
 | `story-chore` | Story holds Chore | refused: `holds-steps` |
 | `chore-bug` | Chore holds Bug | refused: `holds-steps` |
@@ -355,6 +368,11 @@ and its sub-issues):
 | `type-finding-with-steps` | set Finding; no parent; sub-issues no Kind | refused: `finding-holds-nothing` |
 | `type-story-over-chore` | set Story; parent Epic; sub-issues no Kind, Chore | refused: `holds-steps` |
 | `type-spike-over-finding` | set Spike; parent Epic; sub-issues no Kind, Finding | allowed |
+| `type-initiative-with-parent` | set Initiative; parent Epic | refused: `initiative-is-top` |
+| `type-initiative-over-story` | set Initiative; no parent; sub-issue Story | refused: `initiative-holds-epics` |
+| `type-initiative-over-epic` | set Initiative; no parent; sub-issues Epic, Epic | allowed |
+| `type-epic-under-initiative` | set Epic; parent Initiative | allowed |
+| `type-finding-under-initiative` | set Finding; parent Initiative | refused: `initiative-holds-epics` |
 
 ## Issue artifacts (when offered)
 

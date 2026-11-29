@@ -3,24 +3,22 @@ name: board-review
 description: Review a board issue labelled agent-review (by a person, or by an agent asking another session to check its work), against the kit's epic and story shapes and the ready check, and post one comment of findings, through the gtd MCP server. Use when an issue carries agent-review, or a person asks for a review of a ticket.
 metadata:
   author: gtd-board-kit
-  version: 0.8.0
+  version: 0.9.0
 ---
 
 # Review an issue
 
 Read `.gtd/kit/BOARD.md`, then `.gtd/BOARD.local.md` if it exists, first if you have not
 this session; the local file wins. `agent-review` asks for a second look at an issue: a
-person's before they approve or build it, or an agent's after it finished the work and
-wants another session to check it. It is not `agent-ready` and not `run-agent`.
+person's before they build it, or an agent's after it finished the work. It is not `agent-ready` and not `run-agent`.
 
-**Never review your own session's work.** A review is another pair of eyes; the session
-that claimed the item to work it cannot be them. A fresh session of the same agent may.
-The server enforces this on the claim below.
+**Never review your own session's work.** A review is another pair of eyes; a fresh
+session of the same agent may be them. The server enforces this on the claim below.
 
 ## Finding the requests (a lane)
 
-Nothing starts a review on its own yet. A standing lane (`board-lane`) whose `may` names
-board reviews runs this skill on a schedule: each tick, `issue_list(repo,
+A standing lane (`board-lane`) whose `may` names board reviews runs this skill on a
+schedule: each tick, `issue_list(repo,
 labels=["agent-review"], state="open")` for every repo the lane watches, oldest first,
 and reviews each one as below, with `asked_by` the lane's. An item someone holds is
 skipped until next tick. One comment per request: never review an issue twice for one
@@ -30,8 +28,7 @@ label.
 
 `item_claim(repo, number, basis="explicit", asked_by=<who added agent-review, or who
 pointed you>, purpose="review", session=<this session's name, as in board-claim>,
-lease="1h", project)`. The label is the pointing. Refused because someone holds it:
-leave it. Refused because your session worked the item: leave it for another session,
+lease="1h", project)`. The label is the pointing. Held by someone: leave it. Refused because your session worked the item: leave it for another session,
 never retry with another `session`. A dispatch run started from the label is already
 pointed. A server whose `item_claim` has no `purpose`: claim as before, and skip any
 item this session claimed, reported on or opened a PR for.
@@ -43,18 +40,21 @@ Read the issue, its parent, its sub-issues and its blockers (`item_get`,
 
 - **Shape.** The body has every section of its Kind in
   `.gtd/kit/skills/board-decompose/templates.md`. An epic: Problem, Outcome check,
-  Scope, Out of scope, Stories, Decisions, Risks and open questions, Release, Gates. A story: one
-  `## Acceptance criteria` heading, `Steps`, `Blocked by` lines.
+  Scope, Out of scope, Stories, Decisions, Risks and open questions, Release, Gates. An initiative: the
+  Initiative sections there. A story: one `## Acceptance criteria` heading, `Steps`,
+  `Blocked by` lines.
+- **Initiative.** An epic's Context has `Initiative: #<n>` or `none (<reason>)`; with
+  neither it is a finding, with the line to add.
 - **Release.** `None.` or a well-formed table under `## Release`, as
   `.gtd/kit/knowledge/model/release-and-repin.md` (Review) says. Otherwise report it as
-  **missing** or malformed; for a section that is absent, suggest appending it as a draft.
+  **missing** or malformed; for an absent section, suggest a draft.
 - **Title and summary.** `prose_check(repo, number)` when offered (epics too): each
   `fail` is a finding, each `warn` one when you agree. Suggest the rewritten title and
   summary (`templates.md`, Titles and summaries).
 - **Criteria.** Numbered `AC1`...; each checkable, each naming its evidence; at least one
   error or rejection case. `.gtd/kit/knowledge/decomposition/acceptance-and-verification/`
   has the heuristics.
-- **Ready.** `item_ready(repo, number, project)` when offered (not for an epic); quote
+- **Ready.** `item_ready(repo, number, project)` when offered (not for an epic or an initiative); quote
   its verdict and `missing`.
 - **Board.** The fields `.gtd/kit/knowledge/model/board-fields.md` names; for an epic,
   the Stories table against its sub-issues.
@@ -91,11 +91,10 @@ the server opened: GitHub refuses changes requested by a PR's author). Never app
 and never use your own GitHub tool for it when the server offers `pr_review`: the server
 signs it.
 
-Never edit the person's text, never add `agent-ready` or `run-agent`, never start a
-build, never close the issue. A finding that is new work: `capture` it with
-`agent-proposed` and link it.
+Never edit the person's text, add `agent-ready` or `run-agent`, start a build or close
+the issue. A finding that is new work: `capture` it `agent-proposed` and link it.
 
-A review of a milestone handoff: read `handoff.md` first.
+A milestone handoff review: read `handoff.md` first.
 
 ## 4. Hand back
 
