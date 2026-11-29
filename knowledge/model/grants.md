@@ -98,6 +98,75 @@ grant already names. The `## Register pages` block is under `.gtd/`, which no gr
 covers, so a person decides where the pages are and an agent cannot move them. The grant
 block itself counts only with the owner's approval, as above.
 
+### Standing merge grant
+
+A repo's owner may grant a **standing** merge permission instead of naming files, so an
+agent can merge its own PRs without a person clicking each one:
+
+```
+### merge: standing
+- scope: own-prs
+- paths: all
+- risk_default: R1
+- review:
+  - R0: checks
+  - R1: agent
+  - R2: owner
+- revoked_by:
+  - date: 2026-12-31
+  - label: standing-merge-off
+- granted_by: <owner login>
+- date: 2026-11-29
+- link: <url where the owner granted it>
+```
+
+**Shape (a malformed block counts for nothing).** A block is standing when `paths: all`
+(a scalar, never a list). It then must have `scope: own-prs` and a `revoked_by` with at
+least one trigger, a `risk_default` (`R0`, `R1` or `R2`) and, optionally, a `review` map from
+risk level to what that level needs: `checks`, `agent` or `owner`. A level missing from the map
+needs `owner`, and `R2` must be `owner` (a block that maps it to `checks` or `agent` is invalid;
+the [risk levels](../decisions/risk-levels.md) say R2 asks a person). Triggers: `date: YYYY-MM-DD` (the grant stops after that day, UTC) and/or
+`label: <name>` (the grant stops while any open issue in the repo carries that label). No
+`revoked_by`, an unknown trigger or a malformed date makes the block invalid, and
+`lanes.py check` says why. `granted_by`, `date` and `link` are required, as for every
+merge grant. `paths: all` is allowed only with `scope: own-prs`; exact-file grants are
+unchanged, and the owner-approval rule above applies to this block unchanged.
+
+**What it covers.** Every changed file except the fixed exclusions, which no grant can
+widen: anything under `.github/`; anything under `.gtd/` (so `.gtd/BOARD.local.md` is never
+covered, and an agent never merges a change to its own grants), except the submodule
+pointer `.gtd/kit`, which is covered only when it is the only changed path in the PR (a
+repin) and, on a server that can read the kit repository, the new commit is on that
+repository's default branch.
+
+**Conditions** for `pr_merge` under a standing grant, on top of conditions 2 to 4 above:
+
+1. **Not revoked**: today is not after any `date` trigger, and no open issue carries a
+   `label` trigger.
+2. **Review by risk level**, set by the owner, not fixed in the block. The PR's level is
+   the highest level among the items it works on. An item's level is its `risk:R0`,
+   `risk:R1` or `risk:R2` label, and the label counts only when `granted_by` added it (the
+   latest one the owner added wins); a risk label added by anyone else is ignored. An
+   item with no owner-set label takes `risk_default`. The `review` map then says what that
+   level needs: `checks` (the conditions above only), `agent` (also a signed `board-review`
+   verdict `looks-ready`, or an approving GitHub review, from a session other than the PR's
+   author session; the author's own never counts) or `owner` (also an approving review by
+   `granted_by` on the PR's current head). There is no exemption for a repin: its item's
+   level decides. An agent never adds, changes or removes a `risk:*` label; it may propose a
+   level in a comment. The refusal names the level, where it came from and the review
+   missing.
+3. Each refusal names the failed condition.
+
+`lanes.py` judges only the block's shape, the file rules and a `date` trigger. It cannot see reviews, risk labels, labels,
+the PR's dates or kit commits, so a server's `pr_merge` checks the rest.
+
+**Why each exists.** The exclusions keep an agent from widening its own authority or
+changing CI. `revoked_by` makes the grant end by itself and gives the owner a switch that
+needs no PR: add the label and merging stops. Review follows the risk the owner sets per item, because a fixed rule
+is too loose for risky work and too tight for routine work; owner-only labels stop an agent
+lowering its own bar, and the author cannot be its own reviewer. After a merged change fails a live check, the agent adds the grant's revoke label
+to the item, so a bad merge stops further ones.
+
 # Why
 
 Owner approval closes the hole found on 2026-11-04: a grant whose only record was text

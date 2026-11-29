@@ -511,6 +511,25 @@ identity. It merges nothing, and says why, unless all of these hold:
 4. Every check on the head is finished and green. A pending check is a refusal, not a
    wait. Nobody has requested changes, and there is no conflict.
 
+**Standing grant** ([standing merge grant](../knowledge/model/grants.md#standing-merge-grant)).
+When the grant that covers the PR has `paths: all`, `pr_merge` also requires, and refuses
+by name when one fails:
+
+- `standing-excluded-path`: a changed path is under `.github/`, or under `.gtd/` other than
+  `.gtd/kit` alone.
+- `standing-invalid`: the block lacks `scope: own-prs` or a valid `revoked_by`, no `risk_default`, or maps R2 to anything but `owner`.
+- `standing-expired`: today (UTC) is after a `date` trigger.
+- `standing-revoked`: an open issue in the repo carries a `label` trigger.
+- `standing-kit-commit`: a lone `.gtd/kit` repin whose new commit is not on the kit
+  repository's default branch.
+- `standing-no-review`: the review the PR's risk level needs is missing. The level is the
+  highest among the PR's items; an item's level is its `risk:R0|R1|R2` label, counted only
+  when `granted_by` added it (the latest wins; others' are ignored), else `risk_default`.
+  The block's `review` map gives `checks`, `agent` (a signed `board-review` `looks-ready` or
+  approving review from a session other than the author's) or `owner` (an approving review
+  by `granted_by` on the current head); a missing level needs `owner`. A lone repin has no
+  exemption. The refusal names the level, its source and the missing review.
+
 `method` is `squash` (default), `merge` or `rebase`. It returns the merge commit, the
 grant and the owner it names. It never approves, closes an issue or force-pushes.
 

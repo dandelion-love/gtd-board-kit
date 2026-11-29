@@ -16,6 +16,8 @@ retros and spend reports lived in chat where nobody could pick them up.
 
 # Decision
 
+A [standing merge grant](../model/grants.md#standing-merge-grant) maps each level to the review a merge needs (`checks`, `agent` or `owner`; R2 is always `owner`), with the level set per item by the owner's `risk:R*` label.
+
 ## Risk levels
 
 Every act has one level. Name it in the claim or report (`risk: R0|R1|R2`).

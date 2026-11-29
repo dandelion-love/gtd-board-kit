@@ -16,6 +16,15 @@
                                                   (REF against BASE, default origin/HEAD) only
                                                   appends valid records to it
 
+A merge grant with `paths: all` is a standing grant (`scope: own-prs`, `revoked_by` with
+`date: YYYY-MM-DD` and/or `label: <name>`), a required `risk_default` and an optional
+`review` map (R0/R1/R2 -> checks|agent|owner; R2 must be owner): it covers every file except anything under
+.github/ and anything under .gtd/ other than a PR that changes only `.gtd/kit`. This tool
+evaluates the file rules and a `date` trigger (against today's UTC date). It cannot see
+reviews, risk labels, a PR's dates, open issues' labels or kit commits: the server's `pr_merge` checks
+the independent review, a `label` trigger and the kit pointer, so a `label` trigger and the
+rest are left to it.
+
 Without FILE, `resume` reads .gtd/BOARD.local.md from the default branch (origin/HEAD),
 because only what a person merged counts, and falls back to the working copy with a
 warning, and then schedules nothing. `check` lints the working copy, so a draft is
@@ -28,6 +37,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 LOCAL = ".gtd/BOARD.local.md"
@@ -38,6 +48,12 @@ GRANT_KEYS = ("paths", "granted_by", "date", "link")
 MERGE_KEYS = ("paths", "granted_by", "date", "link")
 # A merge grant can never cover these: they hold the rules and the grants themselves.
 NEVER_MERGE = (".github/", ".gtd/")
+STANDING = "all"          # `paths: all`: a standing grant
+STANDING_SCOPE = "own-prs"
+REPIN = ".gtd/kit"        # the only .gtd/ path a standing grant covers, and only alone
+TRIGGERS = ("date", "label")
+RISK_LEVELS = ("R0", "R1", "R2")
+REVIEWS = ("checks", "agent", "owner")
 REGISTER_KINDS = ("experiment", "benchmark", "finding")
 LAYOUTS = ("flat", "item-folder")
 REGISTER_KEYS = ("kind", "folder", "layout")
@@ -145,6 +161,12 @@ def check(text: str) -> list[str]:
         problems += register_problems(name, spec)
     for grant in blocks(section(text, "Merge grants"), "merge"):
         n = grant["name"]
+        if is_standing(grant):
+            for k in MERGE_KEYS:
+                if k != "paths" and not grant.get(k):
+                    problems.append(f"merge grant {n}: missing {k}")
+            problems += standing_problems(grant)
+            continue
         for k in MERGE_KEYS:
             if k == "paths" and grant.get("registers"):
                 continue  # a grant may name registers instead of exact files
@@ -165,6 +187,85 @@ def check(text: str) -> list[str]:
             if any(c in p for c in "*?[") or p.endswith("/"):
                 problems.append(f"merge grant {n}: name exact files; {p} is a pattern or folder")
     return problems
+
+
+def is_standing(g: dict) -> bool:
+    """A merge grant is standing when ``paths`` is the scalar ``all`` (a list is exact files)."""
+    return isinstance(g.get("paths"), str) and g["paths"].strip("`") == STANDING
+
+
+def triggers(g: dict) -> list[tuple[str, str]]:
+    """The (kind, value) pairs of ``revoked_by``; an entry with no ``kind: value`` shape has kind ''."""
+    rb = g.get("revoked_by")
+    rows = rb if isinstance(rb, list) else []
+    out = []
+    for row in rows:
+        kind, sep, val = row.partition(":")
+        out.append((kind.strip(), val.strip().strip("`")) if sep else ("", row))
+    return out
+
+
+def _iso(val: str) -> date | None:
+    try:
+        return date.fromisoformat(val) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", val) else None
+    except ValueError:
+        return None
+
+
+def standing_problems(g: dict) -> list[str]:
+    """Shape problems of a standing grant; a malformed one counts for nothing."""
+    n, probs = g["name"], []
+    if g.get("scope") != STANDING_SCOPE:
+        probs.append(f"merge grant {n}: paths: all needs scope: {STANDING_SCOPE}")
+    rb = g.get("revoked_by")
+    if not rb:
+        probs.append(f"merge grant {n}: a standing grant needs revoked_by with a date or label trigger")
+    elif not isinstance(rb, list):
+        probs.append(f"merge grant {n}: revoked_by must be a list of date: or label: triggers")
+    for kind, val in triggers(g):
+        if kind not in TRIGGERS:
+            probs.append(f"merge grant {n}: unknown revoked_by trigger {val!r}; use date: or label:")
+        elif kind == "date" and _iso(val) is None:
+            probs.append(f"merge grant {n}: revoked_by date {val!r} is not YYYY-MM-DD")
+        elif kind == "label" and not val:
+            probs.append(f"merge grant {n}: revoked_by label is empty")
+    if g.get("risk_default") not in RISK_LEVELS:
+        probs.append(f"merge grant {n}: a standing grant needs risk_default: {'|'.join(RISK_LEVELS)}")
+    rv = g.get("review")
+    if rv and not isinstance(rv, list):
+        probs.append(f"merge grant {n}: review must be a list of R0|R1|R2: checks|agent|owner")
+    seen = {}
+    for row in rv if isinstance(rv, list) else []:
+        lvl, sep, how = (x.strip().strip("`") for x in row.partition(":"))
+        if not sep or lvl not in RISK_LEVELS:
+            probs.append(f"merge grant {n}: review entry {row!r} must be R0, R1 or R2 : checks|agent|owner")
+        elif how not in REVIEWS:
+            probs.append(f"merge grant {n}: review for {lvl} is {how!r}; use {', '.join(REVIEWS)}")
+        else:
+            seen[lvl] = how
+    if seen.get("R2", "owner") != "owner":
+        probs.append(f"merge grant {n}: R2 must be reviewed by owner, never {seen['R2']}")
+    if (g.get("registers") is not None and g.get("registers") != []):
+        probs.append(f"merge grant {n}: a standing grant takes no registers")
+    return probs
+
+
+def standing_covers(g: dict, want: list[str], today: date | None = None) -> str | None:
+    """None when the standing grant ``g`` covers every path of ``want``, else why not.
+    Server-only conditions (review, label trigger, kit commit) are not judged here."""
+    today = today or datetime.now(timezone.utc).date()
+    if standing_problems(g):
+        return "; ".join(standing_problems(g))
+    for kind, val in triggers(g):
+        if kind == "date" and today > _iso(val):
+            return f"grant {g['name']} expired after {val} (UTC)"
+    for p in want:
+        if p.startswith(".github/"):
+            return f"{p} is under .github/; a standing grant never covers it"
+        if p.startswith(".gtd/") and want != [REPIN]:
+            return (f"{p} is under .gtd/; a standing grant covers only a PR that changes "
+                    f"{REPIN} alone")
+    return None
 
 
 def register_pages(text: str) -> dict[str, dict]:
@@ -243,18 +344,32 @@ def page_refusals(spec: dict, item: str, old: str | None, new: str | None) -> li
     return out
 
 
-def covering_grants(text: str, paths: list[str], read=None) -> tuple[list[str], list[str]]:
+def covering_grants(text: str, paths: list[str], read=None,
+                    today: date | None = None) -> tuple[list[str], list[str]]:
     """(names of merged merge grants that cover every one of ``paths``, why not).
 
     A path is covered by a grant's exact ``paths``, or, when ``read(path) -> (old, new)``
     is given, by a register the grant names: the path is a record page of it and the change
     only appends valid records. One grant must cover every path."""
     want = [p.strip() for p in paths if p.strip()]
-    if not want or any(p.startswith(NEVER_MERGE) for p in want):
-        return [], ["no paths, or a path under .github/ or .gtd/"]
+    if not want:
+        return [], ["no paths"]
+    never = any(p.startswith(NEVER_MERGE) for p in want)
     pages = register_pages(text)
     names, why = [], []
     for g in blocks(section(text, "Merge grants"), "merge"):
+        if is_standing(g):
+            if not all(g.get(k) for k in MERGE_KEYS if k != "paths"):
+                continue
+            bad = standing_covers(g, want, today)
+            if bad:
+                why.append(bad)
+            else:
+                names.append(g["name"])
+            continue
+        if never:
+            why.append("a path under .github/ or .gtd/ is covered only by a standing grant")
+            continue
         if not all(g.get(k) for k in MERGE_KEYS if k != "paths") or not (g.get("paths") or g.get("registers")):
             continue
         listed = {p.strip("`") for p in g.get("paths")} if isinstance(g.get("paths"), list) else set()
@@ -294,10 +409,10 @@ def git_reader(base: str, head: str):
     return lambda path: (show(base, path), show(head, path))
 
 
-def merge_covers(text: str, paths: list[str], read=None) -> list[str]:
+def merge_covers(text: str, paths: list[str], read=None, today: date | None = None) -> list[str]:
     """Names of merged merge grants that cover every one of ``paths``: exact files, and
     with ``read``, record pages of a named register (see ``covering_grants``)."""
-    return covering_grants(text, paths, read)[0]
+    return covering_grants(text, paths, read, today)[0]
 
 
 def main() -> int:
