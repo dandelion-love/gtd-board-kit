@@ -2796,6 +2796,25 @@ def check_interruption_limit(rep: Report, c: Client, tools: dict, sb: Sandbox | 
                       "the rest of C24 is by hand")
 
 
+def check_standing_grant(rep: Report, tools: dict) -> None:
+    """SG1 to SG5: the standing merge grant, when pr_merge is offered. All by hand."""
+    if "pr_merge" not in tools:
+        for cid in ("SG1", "SG2", "SG3", "SG4", "SG5"):
+            rep.na(cid, "pr_merge is not offered")
+        return
+    rep.manual("SG1", "under a standing grant a PR touching .github/ or any .gtd/ file other than .gtd/kit "
+                      "alone is refused standing-excluded-path; ordinary files with an independent review merge")
+    rep.manual("SG2", "a standing block with no scope, no revoked_by, no risk_default, R2 not owner, an unknown trigger or a bad date "
+                      "covers nothing and is refused standing-invalid")
+    rep.manual("SG3", "an expired date trigger is refused standing-expired; an open issue with the label "
+                      "trigger is refused standing-revoked, and merging resumes once it is removed")
+    rep.manual("SG4", "review follows risk: an owner-added risk:R* label wins, else risk_default, highest level of the "
+                      "PR's items; checks/agent/owner per the review map, a missing level needs owner, a repin "
+                      "has no exemption; a missing review is standing-no-review naming level and source")
+    rep.manual("SG5", "a lone .gtd/kit repin merges (with its item's level of review) when the commit is on the kit's default "
+                      "branch, else standing-kit-commit; .gtd/kit with another file is standing-excluded-path")
+
+
 def check_stall_check(rep: Report, c: Client, tools: dict, sb: Sandbox | None) -> None:
     """SC1 and SC2: the stall check, when offered. SC3 and SC4 are by hand."""
     if "stall_check" not in tools:
@@ -4189,6 +4208,7 @@ def main(argv: list[str]) -> int:
                 check_evidence(rep, _tools, a.evidence_cmd, who)
                 check_handoff(rep, _tools, a.handoff_cmd, who)
                 check_stall_check(rep, c, _tools, sb)
+                check_standing_grant(rep, _tools)
                 check_backlog_review(rep, c, _tools, sb)
                 if sb:
                     print(f"note: created issues {', '.join('#' + str(x) for x in sb.made)} in {a.repo}",

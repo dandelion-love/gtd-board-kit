@@ -482,6 +482,20 @@ must also pass these. SC2 needs a sandbox repo.
 | SC3 | (by hand) A live claim with no report for longer than `silent_after` is listed as `silent-claim`, and one reported since is not; an unheld item whose latest release names a worker, older than `handoff_after`, is listed as `unheld-handoff`, and one held by someone else is not; in `watch` mode `would` has a line for each finding past three windows and `speak` is empty; in `speak` mode `speak` has one question for each, and nothing is written to the repo in either mode |
 | SC4 | (by hand) A claim whose lease has run out with no release is listed as `expired-claim` with its `holder`, and a released one is not; an item labelled `agent-running` with no live claim is listed as `stale-label` naming the label, and one with a live claim is not; an item labelled `waiting-for-review` that no open pull request references is listed as `stale-label`, unless `label_check` says `skipped`; the result has `label_check`, and no label is changed in either mode |
 
+## Standing merge grant (when `pr_merge` is offered)
+
+A server that lists `pr_merge` ([merging pull requests](tools.md#merging-pull-requests)) and
+reads `paths: all` grants ([standing merge grant](../knowledge/model/grants.md#standing-merge-grant))
+must also pass these, all by hand.
+
+| Id | Check |
+| --- | --- |
+| SG1 | (by hand) Under a valid standing grant, a PR that changes any file under `.github/`, or any `.gtd/` file other than `.gtd/kit` alone, is refused as `standing-excluded-path`, and one that changes only ordinary files with an independent review and green checks merges |
+| SG2 | (by hand) A standing block with no `scope: own-prs`, no `revoked_by`, no `risk_default`, R2 mapped to `checks` or `agent`, an unknown trigger or a malformed date covers nothing and the refusal is `standing-invalid` |
+| SG3 | (by hand) A standing grant whose `date` trigger is in the past is refused as `standing-expired`; while an open issue carries its `label` trigger it is refused as `standing-revoked`, and merges again once the label is gone |
+| SG4 | (by hand) The review follows the risk level: an item with an owner-added `risk:R*` label takes it, one with a label added by anyone else or none takes `risk_default`, and a PR takes the highest level of its items; `checks` needs nothing more, `agent` needs a `looks-ready` from a session other than the author's, `owner` needs an approving review by `granted_by` on the current head, a level missing from `review` needs `owner`; a lone repin has no exemption; a missing review is refused as `standing-no-review` naming the level and its source |
+| SG5 | (by hand) A PR that changes only `.gtd/kit` merges, with the review its item's level needs, when the new commit is on the kit repository's default branch, and is refused as `standing-kit-commit` when it is not; `.gtd/kit` with any other file is refused as `standing-excluded-path` |
+
 ## Backlog review (when offered)
 
 A server that lists `backlog_review` or `backlog_decide` ([backlog review](tools.md#backlog-review))

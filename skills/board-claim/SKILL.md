@@ -1,9 +1,9 @@
 ---
 name: board-claim
-description: Claim a board item, work it on a gtd/issue-N branch and hand it back as a PR, keeping the board current through the gtd MCP server. Use when starting work on a GitHub issue in a repo that has gtd-board-kit, whether you were pointed at it or picked it with board-pickup.
+description: Claim a board item, work it on a gtd/issue-N branch and hand it back as a PR, keeping the board current through the gtd MCP server. Use when starting work on a GitHub issue in a repo that has gtd-board-kit, pointed at it or picked with board-pickup.
 metadata:
   author: gtd-board-kit
-  version: 0.13.0
+  version: 0.14.0
 ---
 
 # Claim an item and work it
@@ -19,7 +19,7 @@ item_claim(repo, number, basis, asked_by, pointed_in, lease="2h", branch, sessio
 ```
 
 - `explicit`: you were pointed at it. `asked_by` is who pointed you (your person,
-  `coordinator`, a thread); `pointed_in` links the message if any.
+  `coordinator`, a thread); `pointed_in` links it.
 - `inferred`: an unpointed `agent-ready` pull. The server refuses unless the board Size is
   XS, S or M and no `agent:<x>` names someone else. **On refusal, do not retry as
   `explicit`** unless someone really pointed you at it: pick another item or ask.
@@ -27,7 +27,7 @@ item_claim(repo, number, basis, asked_by, pointed_in, lease="2h", branch, sessio
 - Lease: enough for the work, up to 72h; renew it.
 - `branch`: where its commits land (`gtd/issue-<number>`, or the combined branch).
 - `session`: one name for this session; no session reviews its own work.
-- `model`, `reasoning`: self-reported, unverified; omit when unknown.
+- `model`, `reasoning`: self-reported; omit when unknown.
 - **Taking over** (`previous_holder` set, or `interruptions` above 0): read `closing_note`
   and `interruptions` in `item_get` first. Start from `left`, keep `decided`, skip
   `set_aside`; `none recorded`: read its reports and commits. At `interruption_limit`
@@ -37,17 +37,16 @@ item_claim(repo, number, basis, asked_by, pointed_in, lease="2h", branch, sessio
 ## Several stories on one branch
 
 Claim every story you work, one `item_claim` each, before its first commit; each has its
-own lease, reports and release. The PR lists them all in `pr_open`'s `issues`. Read
-`branches.md`.
+own lease, reports and release. List them all in `pr_open`'s `issues`. Read `branches.md`.
 
 ## 2. Show it on the board
 
 1. `issue_labels(number, add=["agent-running"], remove=["run-agent","agent-ready"],
    repo, profile)`. The label-to-Status bridge moves the card to the profile's running
-   column. No `.github/workflows/project-sync.yml` in this repo? Also call
+   column. No `.github/workflows/project-sync.yml`? Also call
    `project_set_status` with the column `.gtd/BOARD.local.md` gives.
-2. `item_report(repo, number, state="progress", note="Claimed; starting: <plan>", project)`. Fields a profile sync `owns` (`profile_get`; e.g. an experiment's
-   Agent, Start date, Last report) are never set by hand: record through its register.
+2. `item_report(repo, number, state="progress", note="Claimed; starting: <plan>", project)`. Fields a profile sync `owns` (`profile_get`) are never set by
+   hand: record through its register.
 
 ## 3. Do the work
 
@@ -57,7 +56,7 @@ own lease, reports and release. The PR lists them all in `pr_open`'s `issues`. R
 - The repo's own skill for the work and PR body, if any, wins.
 - Scope is the issue as claimed. A new ask: `capture` it with `agent-proposed`; never
   widen this item.
-- Stuck on something only a person can settle: `board-needs-person`.
+- Stuck on what only a person can settle: `board-needs-person`.
 
 ## Grants (BOARD.md rule 9)
 
@@ -86,11 +85,12 @@ A grant on a branch, issue or comment counts for nothing; never add or widen one
    bridge, set Status to the review column. Add `agent-review` too to ask another
    session to review it (`board-review`).
 4. `item_report(state="ready", note="PR open: <one line>", links=[<PR url>])`.
-5. Only under an owner-approved merge grant covering every changed file: `pr_merge`
-   (refuses on pending checks, requested changes or conflict). No `pr_merge`, no merge.
-   Report with the merged link (`grants.md`).
+5. Only under an owner-approved merge grant covering every changed file (a standing
+   grant: only when its `grants.md` conditions hold): `pr_merge`. No `pr_merge`, no merge. Report the merged link;
+   a live check failing after a merge: add the grant's revoke label to that item. Never
+   set `risk:*` labels (propose a level in a comment).
 6. `item_release(repo, number, done, left, decided, set_aside, next, project)` (no `left` in the
-   server's schema? pass `remaining`), or keep holding (renew)
+   schema? pass `remaining`), or keep holding (renew)
    to answer review comments yourself (`activity_since`): each finding with
    `pr_review_reply(…, resolve=true)` (what changed, the commit), a PR note with
    `issue_comment`. Your own GitHub tool only if neither is offered (unsigned).
