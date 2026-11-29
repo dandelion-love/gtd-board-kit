@@ -480,6 +480,7 @@ must also pass these. SC2 needs a sandbox repo.
 | SC1 | `tools/list` has `stall_check`, class `read` |
 | SC2 | With no `mode`, the result's `mode` is `watch` and `speak` is empty; a fresh item with no claim and no release is not in `findings`; a `mode` other than `watch` or `speak` refuses, and so does `silent_after` of `1m` |
 | SC3 | (by hand) A live claim with no report for longer than `silent_after` is listed as `silent-claim`, and one reported since is not; an unheld item whose latest release names a worker, older than `handoff_after`, is listed as `unheld-handoff`, and one held by someone else is not; in `watch` mode `would` has a line for each finding past three windows and `speak` is empty; in `speak` mode `speak` has one question for each, and nothing is written to the repo in either mode |
+| SC4 | (by hand) A claim whose lease has run out with no release is listed as `expired-claim` with its `holder`, and a released one is not; an item labelled `agent-running` with no live claim is listed as `stale-label` naming the label, and one with a live claim is not; an item labelled `waiting-for-review` that no open pull request references is listed as `stale-label`, unless `label_check` says `skipped`; the result has `label_check`, and no label is changed in either mode |
 
 ## Backlog review (when offered)
 

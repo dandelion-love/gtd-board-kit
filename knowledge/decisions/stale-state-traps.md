@@ -22,8 +22,8 @@ an existing tool call or query; where none exists yet, the table says so and the
 
 | # | Trap | Signal | Detector | Fix | Owner |
 | --- | --- | --- | --- | --- | --- |
-| T1 | Expired claim never released | the lease is past, no release was written | `item_get` shows `stale` on the claim | close it if the work finished; otherwise a takeover, or the owner drops it | the holder; later the server's auto-release |
-| T2 | Status label outlives its state | `agent-running` with no live claim; `waiting-for-review` after the PR merged or closed | `issue_list` with the label, then `item_get` on each (no single tool yet) | remove the label | the holder on release; the sweep otherwise |
+| T1 | Expired claim never released | the lease is past, no release was written | `stall_check` kind `expired-claim`; `item_get` shows `stale` | close it if the work finished; otherwise a takeover, or the owner drops it | the holder; later the server's auto-release |
+| T2 | Status label outlives its state | `agent-running` with no live claim; `waiting-for-review` after the PR merged or closed | `stall_check` kind `stale-label` | remove the label | the holder on release; the sweep otherwise |
 | T3 | Merged but open | the PR said `Refs`, not `Closes`, or the criteria are met but nobody closed it | `stale_done` | close as completed citing the PR and the evidence, or write what is left | the sweep, through `item_close_done` |
 | T4 | Deployed but unchecked | a live-check criterion with merged code and no recorded check | no tool yet: read open items whose criteria name a live check and whose PR merged | run the check after the deploy and record it on the item | whoever deploys, as a release step |
 | T5 | Unheld handoff | released to `any` or a principal, nobody claims it | `stall_check` kind `unheld-handoff` | claim it, or the owner re-points or drops it | the named worker; the owner when `needs_person` |

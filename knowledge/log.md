@@ -2,6 +2,7 @@
 
 ## 2026-11-29
 
+* **Changed**: the stall check names two more kinds (kit 0.57.0), additive. `expired-claim` (a lease that ran out with no release, trap T1) and `stale-label` (`agent-running` with no live claim, or `waiting-for-review` no open pull request references, trap T2), plus a `label_check` field. The trap page and `board-sweep` 0.2.0 use them where the server lists them.
 * **Added**: the stale-state traps (kit 0.56.0), additive. A board drifted out of date in ways nobody owned. A decision names eight traps (expired claim, leftover status label, merged but open, deployed but unchecked, unheld handoff, orphaned by retirement, look-alike pair, label trusted over Status), each with a signal, a detector, a fix and an owner, and says a sweep closes only what has evidence and writes nothing on a clean board. New skill `board-sweep` runs the read-only pass and the acts. `board-report` removes its own status labels on release; `board-claim` names every item a PR finishes and records live checks on each item; the release page records each live check on its item. Skills: board-sweep 0.1.0, board-report 0.11.0, board-claim 0.13.0.
 
 ## 2026-11-28

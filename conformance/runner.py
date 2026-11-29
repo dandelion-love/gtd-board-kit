@@ -2797,9 +2797,9 @@ def check_interruption_limit(rep: Report, c: Client, tools: dict, sb: Sandbox | 
 
 
 def check_stall_check(rep: Report, c: Client, tools: dict, sb: Sandbox | None) -> None:
-    """SC1 and SC2: the stall check, when offered. SC3 is by hand."""
+    """SC1 and SC2: the stall check, when offered. SC3 and SC4 are by hand."""
     if "stall_check" not in tools:
-        for cid in ("SC1", "SC2", "SC3"):
+        for cid in ("SC1", "SC2", "SC3", "SC4"):
             rep.na(cid, "stall_check is not offered")
         return
     klass = tool_class(tools["stall_check"])[0]
@@ -2807,6 +2807,9 @@ def check_stall_check(rep: Report, c: Client, tools: dict, sb: Sandbox | None) -
     rep.manual("SC3", "a silent live claim and an unheld handoff past their limits are listed, a recent report "
                       "and a held handoff are not; watch mode fills would and leaves speak empty; speak mode "
                       "fills speak; neither writes to the repo")
+    rep.manual("SC4", "an expired claim with no release is listed as expired-claim and a released one is not; "
+                      "agent-running with no live claim and waiting-for-review with no open PR are listed as "
+                      "stale-label unless label_check says skipped; no label changes")
     if sb is None:
         rep.skip("SC2", "needs --repo")
         return
