@@ -4,7 +4,7 @@ title: Name the stale-state traps and give each a detector and an owner
 description: A board drifts out of date in eight named ways; each has a signal, a detector, a fix and an owner, and a sweep closes only what has evidence.
 tags: [hygiene, sweep, stale, board]
 status: draft
-generated: { by: claude-code/cloud, at: 2026-11-29T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-11-29T12:00:00Z }
 ---
 
 # Context
@@ -53,4 +53,6 @@ for different layers are a pair, not a duplicate.
 # Consequences
 
 - A new skill, `board-sweep`, runs the read-only pass and the acts above.
-- No server change is required. Detectors marked "no tool yet" are candidates for one.
+- The sweep works with today's tools. A server detector for T1 and T2 (expired claims and
+  leftover labels in the stall check) would replace the look by hand; detectors marked
+  "no tool yet" are candidates too.

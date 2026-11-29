@@ -17,7 +17,7 @@ beyond its grants. A real folder in `.claude/skills` replaces the kit skill of t
 3. **GitHub's own constructs are the state.** Issues, labels, fields, card order,
    dates and open/closed carry the meaning; re-read, never cache. A person's edit wins.
    Set labels with `issue_labels`; never hand-write a field a profile sync `owns`. No `project-sync.yml` workflow? Also `project_set_status` to the label's
-   column in `.gtd/BOARD.local.md`.
+   column in the local file.
 4. **Take only what you may.** Pointed at it by your person or coordinator, or in
    a lane that is on: claim `explicit` with `asked_by` (`board-lane`).
    Unpointed: only `agent-ready`, Size XS to M, no `agent:<x>` naming someone else,
@@ -38,8 +38,9 @@ beyond its grants. A real folder in `.claude/skills` replaces the kit skill of t
 
 ## Skills
 
-`board-onboard` connect, `board-pickup` find, `board-claim` claim, PR,
-`board-decompose` split, `board-review` review, `board-sweep` sweep, `board-report` report,
-release, `board-needs-person` ask, stop, `board-lane` lanes, `okf-knowledge` OKF.
+`board-onboard` connect, `board-pickup` find, `board-claim` claim, work, PR,
+`board-decompose` split, `board-review` review, `board-sweep` sweep,
+`board-report` report, renew, release, `board-needs-person` ask, stop,
+`board-lane` lanes, `okf-knowledge` OKF.
 
-Never edit `.gtd/kit`: change the kit upstream; move the pin by PR.
+Never edit `.gtd/kit`: change it upstream and repin by PR.
