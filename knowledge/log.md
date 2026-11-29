@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-11-29
+
+* **Added**: the stale-state traps (kit 0.56.0), additive. A board drifted out of date in ways nobody owned. A decision names eight traps (expired claim, leftover status label, merged but open, deployed but unchecked, unheld handoff, orphaned by retirement, look-alike pair, label trusted over Status), each with a signal, a detector, a fix and an owner, and says a sweep closes only what has evidence and writes nothing on a clean board. New skill `board-sweep` runs the read-only pass and the acts. `board-report` removes its own status labels on release; `board-claim` names every item a PR finishes and records live checks on each item; the release page records each live check on its item. Skills: board-sweep 0.1.0, board-report 0.11.0, board-claim 0.13.0.
+
 ## 2026-11-28
 
 * **Added**: initiatives above epics (kit 0.55.0), additive. A planning session could not see a plan that spans several epics and wrote an epic that duplicated it. New Kind `initiative`: a long-lived outcome that holds only epics, with a source document, an ordered epics table and an outcome check a person confirms; it never has a PR. New parent rules `initiative-is-top` and `initiative-holds-epics`; `epic-is-top` keeps its name and now means an epic's only allowed parent is an initiative, and every link allowed before stays allowed. The ready check refuses an initiative as it refuses an epic. `board-decompose` gains an initiative body, an `Initiative:` line in the epic body and a step that reads open initiatives before an epic is written; `board-review` reports an epic that names no initiative and no reason. Conformance adds K1 cases for the new links and type writes, and K3 and K4 probes that run when the owner has the Issue Type `Initiative`. Skills: board-decompose 0.7.0, board-review 0.9.0.

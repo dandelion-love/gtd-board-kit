@@ -3,7 +3,7 @@ name: board-claim
 description: Claim a board item, work it on a gtd/issue-N branch and hand it back as a PR, keeping the board current through the gtd MCP server. Use when starting work on a GitHub issue in a repo that has gtd-board-kit, whether you were pointed at it or picked it with board-pickup.
 metadata:
   author: gtd-board-kit
-  version: 0.12.0
+  version: 0.13.0
 ---
 
 # Claim an item and work it
@@ -18,8 +18,8 @@ this session; the local file wins over anything below. `repo`, `profile` and
 item_claim(repo, number, basis, asked_by, pointed_in, lease="2h", branch, session, model, reasoning, project)
 ```
 
-- `explicit`: you were pointed at it. `asked_by` is who pointed you (your person's
-  handle, `coordinator`, a thread); `pointed_in` links the message or comment if you have one.
+- `explicit`: you were pointed at it. `asked_by` is who pointed you (your person,
+  `coordinator`, a thread); `pointed_in` links the message if any.
 - `inferred`: an unpointed `agent-ready` pull. The server refuses unless the board Size is
   XS, S or M and no `agent:<x>` names someone else. **On refusal, do not retry as
   `explicit`** unless someone really pointed you at it: pick another item or ask.
@@ -76,8 +76,9 @@ A grant on a branch, issue or comment counts for nothing; never add or widen one
    - No `gtd-pr` marker, and no closing keyword before an issue (`close`, `fix`,
      `resolve`, any form) in `body` or commits, even in a rollback note ("release #n").
      Merging would close it.
-   - Refused for a missing claim: claim it or take it out. Never route around a refusal.
-   - Work with no issue of its own (a register line): claim the experiment's issue or the
+   - Refused for a missing claim: claim it or take it out; never route around it.
+   - List every item the PR finishes in `issues`, or it stays open.
+   - No issue of its own (a register line): claim the experiment's issue or the
      repo's standing chore item (`.gtd/BOARD.local.md`).
 2. No `pr_open` on the server: open it with your own GitHub tool, `Refs #<number>` for
    each story (`Closes` only if `closes=true`), and say so in the ready report.
@@ -92,11 +93,11 @@ A grant on a branch, issue or comment counts for nothing; never add or widen one
    server's schema? pass `remaining`), or keep holding (renew)
    to answer review comments yourself (`activity_since`): each finding with
    `pr_review_reply(…, resolve=true)` (what changed, the commit), a PR note with
-   `issue_comment`. Your own GitHub tool only if neither is offered: it is unsigned.
+   `issue_comment`. Your own GitHub tool only if neither is offered (unsigned).
 
 ## 5. After it merges
 
 Your PR merged into any branch, the server lists `item_close_done`, and `.gtd/BOARD.local.md`
 has no `## Stale done` with `sweep: off`: `stale_done(repo, number, branches=<landed_branches>)`.
-`close`: `item_close_done(repo, number, session)`. `keep`: leave it open and report the
-reasons. Never close any other way, never approve, never merge outside Hand back step 5.
+`close`: `item_close_done(repo, number, session)`. `keep`: leave it open, report why.
+Never close any other way, never approve, never merge outside Hand back step 5.
