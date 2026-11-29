@@ -49,7 +49,8 @@ On a sandbox item, never a real one, after each deploy. All four parts pass:
 3. The slice's new field or tool, used once.
 4. One old-client call the slice could have broken, still succeeding.
 
-Name the check in the story's evidence.
+Name the check in the story's evidence, and record each live check on the item it checks
+(a comment or a ticked criterion), or the item reads as unchecked.
 
 # Rollback
 

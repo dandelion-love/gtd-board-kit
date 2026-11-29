@@ -15,3 +15,4 @@
 * [Name three risk levels and make the bot the board steward](risk-levels.md) - R0 reversible internal proceeds, R1 inside a grant, R2 asks; one bot owns hygiene, reckoning and retros; sessions run as named personas
 * [Titles and summaries say what an item delivers](clear-titles-and-summaries.md) - Verb-first outcome titles with no prefix, subtitle, list or code; bodies open with who it helps and what changes; mechanical failures make a story not ready
 * [Register records have one schema, upgraded on read](register-records-have-one-schema.md) - An envelope and per-event JSON Schemas in the kit, validated by every writer, older records upgraded on read, one fold and one GitHub view
+* [Name the stale-state traps and give each a detector and an owner](stale-state-traps.md) - Eight ways a board drifts, how each is detected and fixed, and who owns it; a sweep closes only on evidence and writes nothing on a clean board

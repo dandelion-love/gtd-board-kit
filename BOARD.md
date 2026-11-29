@@ -38,8 +38,8 @@ beyond its grants. A real folder in `.claude/skills` replaces the kit skill of t
 
 ## Skills
 
-`board-onboard` connect, `board-pickup` find, `board-claim` claim, work, PR,
-`board-decompose` split, `board-review` review, `board-report` report, renew,
+`board-onboard` connect, `board-pickup` find, `board-claim` claim, PR,
+`board-decompose` split, `board-review` review, `board-sweep` sweep, `board-report` report,
 release, `board-needs-person` ask, stop, `board-lane` lanes, `okf-knowledge` OKF.
 
-Never edit `.gtd/kit`: change the kit upstream and move the pin by PR.
+Never edit `.gtd/kit`: change the kit upstream; move the pin by PR.
