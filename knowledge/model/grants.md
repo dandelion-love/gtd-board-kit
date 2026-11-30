@@ -201,6 +201,39 @@ takeover counts one interruption like any other. The owner's other route is
 `item_claim_clear`, which ends the holder's claim without naming a grantee. See
 [takeover under a grant](../../server-spec/claim-records.md#takeover-under-a-grant).
 
+## Priority grant
+
+An agent writes `Priority` only into an empty field, once. An owner may let one agent raise
+a `Priority` that an agent wrote, for example to follow a re-ranking the owner asked for.
+It is `### priority: <name>` under `## Priority grants`:
+
+```
+## Priority grants
+
+### priority: <name>
+- grantee: agent:builder
+- scope: raise-only
+- expires: 2026-12-31
+- granted_by: <owner login>
+- date: 2026-11-29
+- link: <url where the owner granted it>
+```
+
+Required: `grantee` (an `agent:*` principal), `scope` (only `raise-only`), `expires`,
+`granted_by`, `date` and `link`, with the same dates, `example-*` rule and
+[owner approval](#owner-approval-of-a-grant) as a takeover grant. The owner revokes it by
+deleting the block; it also ends when `expires` passes.
+
+The server checks it when the `grantee` calls `project_set_field` on a `Priority` that is
+set. It accepts a strictly higher level (`P3` to `P2`, `P2` to `P1`; `P0` is highest) only
+when the current value was written by an agent: the newest `priority` record on the item set
+it, its `by` is an `agent:*` principal, and the field has not changed since. It refuses
+lowering, a clear, and a value a person set (a person's record, a value with no record, or
+an edit made in GitHub after the record, beyond two minutes of clock slack). The write is
+recorded with the grant's name, and that agent-written value may be raised again while the
+grant lasts. A server with no trusted record authors (`DESK_RECORD_AUTHORS`) cannot tell who
+wrote a value, so there the grant counts for nothing and the refusal says so.
+
 # Why
 
 Owner approval closes the hole found on 2026-11-04: a grant whose only record was text

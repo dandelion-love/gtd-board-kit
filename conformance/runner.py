@@ -4071,6 +4071,12 @@ MANUAL = {
     "C27": "(by hand, owner) item_claim_clear on a held item writes one release with cleared and no handoff and "
            "the item shows no holder; a non-owner is refused owner-required and nothing is written; an item "
            "nobody holds refuses nothing-to-clear",
+    "C28": "(by hand) the grantee of a priority grant raises a Priority an agent wrote (P3 to P2): it is written "
+           "and the item gains a priority record naming grant; lowering, a clear, the same level, a value the "
+           "owner set, a value with no record and a caller who is not the grantee are refused, the value stays",
+    "C29": "(by hand) a priority grant counts only with every field, scope raise-only, valid dates, an introducing "
+           "PR approved by granted_by on its final head (or authored and merged by granted_by), and an unexpired "
+           "date; any other block counts for nothing and the refusal says why",
     "C10": "with record authors configured, paste a claim record from another account: item_get ignores it",
     "C21": "claim with lease 1m, wait two minutes: item_get shows stale and interruptions 1; a takeover by a "
            "second principal keeps interruptions at 1, names previous_holder and shows the abandoned "

@@ -3,7 +3,7 @@ name: board-lane
 description: Run one tick of a standing lane, or resume every lane's schedule after a session starts, through the gtd MCP server. A lane is recurring, pre-approved work declared in .gtd/BOARD.local.md. Use when a scheduled prompt says "run lane X", at session start in a repo with lanes, or when asked to start, hold, check or stop a lane.
 metadata:
   author: gtd-board-kit
-  version: 0.8.0
+  version: 0.9.0
 ---
 
 # Run a standing lane
@@ -23,13 +23,13 @@ version. Every item a tick takes still gets its own claim with a fixed scope.
 
 **Items a lane creates.** An item a tick creates for work inside `may` carries the
 lane's mandate: its body names the lane, `asked_by`, the `grant` link, the lane item and
-the `policy` version. The tick may claim it at once (`explicit`, as above). Anything outside `may` is captured as
+the `policy` version. A tick may claim it at once (`explicit`). Anything outside `may` is captured as
 `agent-proposed` (rule 8) and not done. Under `observe`, report "would create" instead.
 
 ## Resume: at session start, and at least every 6 days
 
 Session schedules die with the session and expire after 7 days. The SessionStart hook
-prints the resume list into every new session, so any session resumes:
+prints the resume list in every new session:
 
 1. `python3 .gtd/kit/tools/lanes.py resume` lists each lane, its switch and cadence.
 2. For each lane with switch `auto`, `observe` or `hold` (held lanes keep renew-only
@@ -44,7 +44,7 @@ prints the resume list into every new session, so any session resumes:
    schedule it. `standing`: no ready check, and it stays open.
 3. Schedule with whatever your runtime has, with only a pointer as the prompt:
    `Run lane <name> as .gtd/BOARD.local.md defines it.` Never copy the rules in.
-4. Tell your person in one line which lanes you resumed and which you skipped.
+4. Tell your person in one line the lanes you resumed or skipped.
 
 ## The issue is the record
 
@@ -58,8 +58,8 @@ does lands on an issue.
    board is down: see `on_board_down` in `resources-and-long-jobs.md`). Stop the tick, delete its
    schedule and `item_release` the lane item if the lane is gone, its switch is `off`,
    or the lane item is closed. If the switch is `hold`, or the lane item carries any
-   `needs:*` label, do nothing this tick except renew. If `policy` changed since your
-   last tick, say so in the tick's report and follow the new text. On `off`, also
+   `needs:*` label, only renew this tick. If `policy` changed since your
+   last tick, say so in the report and follow the new text. On `off`, also
    remove `agent-running` from the lane item.
 2. **Read, then heartbeat.** `activity_since` (`board-report`, New activity): an entry
    on the lane item is a hand-off from an item waiting on it: answer it there or take
@@ -72,7 +72,8 @@ does lands on an issue.
    (`board-report`, Queue order and ETA). Do only what `may` lists, never `never`. Each concrete item gets
    its own `item_claim` and the normal `board-claim` path (branch, PR, no merge without a merge grant).
    Under `observe`, read, then `item_report(state="progress", note="would: <what>")` on
-   the lane item, and change nothing else.
+   the lane item, change nothing else. Raise a `Priority` only under a
+   [priority grant](../../knowledge/model/grants.md#priority-grant).
 5. **Questions don't stop the lane** (rule 7): ask on the item the question is about
    (`board-needs-person`) and carry on with the rest. Put `needs:*` on the lane item
    only to ask whether the lane should keep running; that holds it.
@@ -81,7 +82,7 @@ does lands on an issue.
 
 ## Finished items
 
-Finished items: `stale-done.md`.
+See `stale-done.md`.
 
 ## Long jobs, resources, board outages, intake
 
@@ -99,5 +100,5 @@ close a session while a lane's long job runs** in it.
 | `hold` | ticks only renew; no new job starts, a running one runs on; a person lifts it |
 | `off` | no new job starts; the next tick with no running job deletes the schedule and releases the lane item |
 
-Fast stop for a person, no PR: close the lane item (`off`) or add any `needs:*`
+A person's fast stop, no PR: close the lane item (`off`) or add any `needs:*`
 label (`hold`). Never undo either yourself.

@@ -51,6 +51,7 @@ A record comment is human-readable Markdown with one marker at the end:
 | `backlog` | `backlog_decide` | `decision` (`promote`, `park` or `drop`), `note?`; the fold ignores it for the claim and keeps the latest one whose `by` is an owner as `backlog` |
 | `stop` | `item_stop` | `wind_down_until`, `reason?` |
 | `stop_clear` | `item_stop_clear` | `note?` |
+| `priority` | `project_set_field` on `Priority` | `from`, `to`, `grant?`; the fold ignores it for the claim. It tells who wrote the current Priority ([priority grant](../knowledge/model/grants.md#priority-grant)) |
 
 `mandate` is:
 

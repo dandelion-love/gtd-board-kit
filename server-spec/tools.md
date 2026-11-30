@@ -266,7 +266,14 @@ accepts exactly those four (never fewer than it accepted before: a server that t
 to `P3` now also takes `P0`). `project_set_field` on `Priority` refuses any other value
 and the refusal lists the four. A caller that is an agent principal may write `Priority`
 only into an empty field (one suggestion), and a refusal on a field that already holds a
-value says it is set; a person's principal may change it.
+value says it is set; a person's principal may change it. One exception: under the owner's
+[priority grant](../knowledge/model/grants.md#priority-grant) the `grantee` may raise (never
+lower or clear) a value an agent wrote, and is refused on a value a person set. Every
+`Priority` write a server makes for a named caller is recorded on the item as a `priority`
+record (`by`, `from`, `to`, and `grant` when one allowed it), best effort: a record that
+fails to post is a warning and leaves that value un-raisable. A value with no such record,
+or one the field shows changed after its record, counts as a person's. Without trusted
+record authors a server refuses every granted raise.
 
 ## Optional groups
 
