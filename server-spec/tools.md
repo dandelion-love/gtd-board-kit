@@ -270,8 +270,10 @@ value says it is set; a person's principal may change it. One exception: under t
 [priority grant](../knowledge/model/grants.md#priority-grant) the `grantee` may raise (never
 lower or clear) a value an agent wrote, and is refused on a value a person set. Every
 `Priority` write a server makes for a named caller is recorded on the item as a `priority`
-record (`by`, `from`, `to`, and `grant` when one allowed it); a value with no such record,
-or one the field shows changed after its record, counts as a person's.
+record (`by`, `from`, `to`, and `grant` when one allowed it), best effort: a record that
+fails to post is a warning and leaves that value un-raisable. A value with no such record,
+or one the field shows changed after its record, counts as a person's. Without trusted
+record authors a server refuses every granted raise.
 
 ## Optional groups
 

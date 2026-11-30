@@ -229,8 +229,12 @@ set. It accepts a strictly higher level (`P3` to `P2`, `P2` to `P1`; `P0` is hig
 when the current value was written by an agent: the newest `priority` record on the item set
 it, its `by` is an `agent:*` principal, and the field has not changed since. It refuses
 lowering, a clear, and a value a person set (a person's record, a value with no record, or
-an edit made in GitHub after the record). The write is recorded with the grant's name.
+an edit made in GitHub after the record, beyond two minutes of clock slack). The write is
+recorded with the grant's name, and that agent-written value may be raised again while the
+grant lasts. A server with no trusted record authors (`DESK_RECORD_AUTHORS`) cannot tell who
+wrote a value, so there the grant counts for nothing and the refusal says so.
 
+# Why
 
 Owner approval closes the hole found on 2026-11-04: a grant whose only record was text
 the agent wrote. A server-side checks gate closes the other: a merge went through with
