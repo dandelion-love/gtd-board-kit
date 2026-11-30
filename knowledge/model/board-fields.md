@@ -19,7 +19,7 @@ who writes those.
 | --- | --- | --- | --- |
 | `Epic` | the parent epic as `#n`; on an epic, its own number, so a view grouped by Epic shows the epic with its stories | the agent that links it | `board-decompose` step 5, or whenever a parent changes |
 | `Size` | XS to XL; an epic is the size of its whole plan (usually L or XL) | an agent suggests once | when it creates or plans the item |
-| `Priority` | one of `P0`, `P1`, `P2`, `P3` ([levels](#priority-levels)) | a person; an agent may suggest once, into an empty field, from a date or a stated deadline, and says so in its report | when it creates or plans the item |
+| `Priority` | one of `P0`, `P1`, `P2`, `P3` ([levels](#priority-levels)) | a person; an agent may suggest once, into an empty field, from a date or a stated deadline, and says so in its report; under the owner's [priority grant](grants.md#priority-grant) it may raise a value an agent set, never lower one or change a person's | when it creates or plans the item |
 | `Lane` | the batch the work rides: the integration branch's short name, e.g. `pitch` for `rc/pitch`; `(person)` for an item only a person works | the session that plans or orchestrates the batch | when it plans the batch or first claims an item for it |
 | `Owns` | the paths the item's PR will change, taken from its acceptance criteria; an epic names its folder | the agent that writes the item | `board-decompose` step 5 |
 | `Gates` | which [human gates](/decomposition/human-gates/minimum-gate-set-solo-owner.md) apply and which one is open, e.g. `G1 open: add agent-ready to approve the plan` or `G2, G4` | the agent that plans the item; whoever sees a gate pass | at planning, and when a gate passes |

@@ -73,6 +73,8 @@ reports pass, fail, skip or manual for every id below.
 | C25 | (by hand) The grantee of a takeover grant claims an item held under a live lease: the claim wins, the record names `takeover_of` and `grant`, `interruptions` rises by 1 and `previous_holder` names the holder. An agent with no grant, or a holder outside the grant's `holders`, is refused as before and nothing is written |
 | C26 | (by hand) A takeover grant counts only with every field and valid dates, an introducing PR approved by `granted_by` on its final head (or authored and merged by `granted_by`), and an unexpired date; any other block counts for nothing and the refusal says why. `example-*` names are skipped; deleting the block revokes it |
 | C27 | (by hand, owner) `item_claim_clear` on a held item writes one `release` with `cleared` and no `handoff_to`, and `item_get` shows no holder; a caller that is not an owner is refused `owner-required` and nothing is written; an item nobody holds refuses ("nothing to clear") |
+| C28 | (by hand) The grantee of a priority grant raises a `Priority` an agent wrote (`P3` to `P2`): it is written and the item gains a `priority` record naming `grant`. Lowering, a clear, the same level, a value the owner set, a value with no record, and a caller who is not the `grantee` are refused and the value stays |
+| C29 | (by hand) A priority grant counts only with every field, `scope: raise-only`, valid dates, an introducing PR approved by `granted_by` on its final head (or authored and merged by `granted_by`), and an unexpired date; any other block counts for nothing and the refusal says why |
 
 C13 fixtures (records in comment order, times in minutes from zero, "now" is minute 200):
 
