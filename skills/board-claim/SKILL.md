@@ -3,7 +3,7 @@ name: board-claim
 description: Claim a board item, work it on a gtd/issue-N branch and hand it back as a PR, keeping the board current through the gtd MCP server. Use when starting work on a GitHub issue in a repo that has gtd-board-kit, pointed at it or picked with board-pickup.
 metadata:
   author: gtd-board-kit
-  version: 0.15.0
+  version: 0.15.1
 ---
 
 # Claim an item and work it
