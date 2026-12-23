@@ -85,10 +85,11 @@ A grant on a branch, issue or comment counts for nothing; never add or widen one
    bridge, set Status to the review column. Add `agent-review` to ask another
    session to review it (`board-review`).
 4. `item_report(state="ready", note="PR open: <one line>", links=[<PR url>])`.
-5. Only under an owner-approved merge grant covering every changed file (a standing
-   grant: only when its `grants.md` conditions hold): `pr_merge`. No `pr_merge`, no merge. Report the merged link;
-   a live check failing after a merge: add the grant's revoke label to that item. Never
-   set `risk:*` labels (propose a level in a comment).
+5. Only under an owner-approved merge grant covering every changed file and targeting the
+   default branch (standing merge grants never cover integration/`rc` or feature branches,
+   and only apply when `grants.md` conditions hold): `pr_merge`. No `pr_merge`, no merge.
+   Report the merged link; a live check failing after a merge: add the grant's revoke label
+   to that item. Never set `risk:*` labels (propose a level in a comment).
 6. `item_release(repo, number, done, left, decided, set_aside, next, project)` (no `left`? pass `remaining`), or keep holding (renew)
    to answer review comments yourself (`activity_since`): each finding with
    `pr_review_reply(…, resolve=true)` (what changed, the commit), a PR note with
@@ -97,6 +98,10 @@ A grant on a branch, issue or comment counts for nothing; never add or widen one
 ## 5. After it merges
 
 Your PR merged into any branch, the server lists `item_close_done`, and `.gtd/BOARD.local.md`
-has no `## Stale done` with `sweep: off`: `stale_done(repo, number, branches=<landed_branches>)`.
-`close`: `item_close_done(repo, number, session)`. `keep`: leave it open, report why.
-Never close any other way, never approve, never merge outside Hand back step 5.
+has no `## Stale done` with `sweep: off`: check `stale_done(repo, number,
+branches=<landed_branches>)` first.
+- `close`: `item_close_done(repo, number, session)`.
+- `keep`: leave it open and report why (for example, ticked ACs missing `Evidence: <url or
+  #PR>` / matching PR `## Evidence` rows, or `agent-proposed` still awaiting a person).
+Never bypass an `item_close_done` refusal with `issue_close`, never close any other way,
+never approve, and never merge outside Hand back step 5.

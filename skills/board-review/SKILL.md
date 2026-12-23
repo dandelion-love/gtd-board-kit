@@ -101,4 +101,5 @@ A milestone handoff review: read `handoff.md` first.
 1. `issue_labels(number, remove=["agent-review"], repo, profile)`.
 2. `item_report(repo, number, state="ready", note=<verdict and the comment's link>)`.
    A question only the person can answer: `board-needs-person` instead.
-3. `item_release(repo, number, done, remaining, next, project)`.
+3. `item_release(repo, number, done, left, next, project)` (pass `remaining` only on
+   servers whose schema has no `left`).
