@@ -3,26 +3,22 @@ name: board-review
 description: Review a board issue labelled agent-review (by a person, or by an agent asking another session to check its work), against the kit's epic and story shapes and the ready check, and post one comment of findings, through the gtd MCP server. Use when an issue carries agent-review, or a person asks for a review of a ticket.
 metadata:
   author: gtd-board-kit
-  version: 0.9.1
+  version: 0.9.2
 ---
 
 # Review an issue
 
-Read `.gtd/kit/BOARD.md`, then `.gtd/BOARD.local.md` if it exists, first if you have not
-this session; the local file wins. `agent-review` asks for a second look at an issue: a
-person's before they build it, or an agent's after it finished the work. It is not `agent-ready` and not `run-agent`.
+Read `.gtd/kit/BOARD.md`, then `.gtd/BOARD.local.md` if present (local wins). `agent-review`
+asks for a second look (not `agent-ready` or `run-agent`).
 
-**Never review your own session's work.** A review is another pair of eyes; a fresh
-session of the same agent may be them. The server enforces this on the claim below.
+**Never review your own session's work.** A fresh session of the same agent may; the server
+enforces this on the claim below.
 
 ## Finding the requests (a lane)
 
-A standing lane (`board-lane`) whose `may` names board reviews runs this skill on a
-schedule: each tick, `issue_list(repo,
-labels=["agent-review"], state="open")` for every repo the lane watches, oldest first,
-and reviews each one as below, with `asked_by` the lane's. An item someone holds is
-skipped until next tick. One comment per request: never review an issue twice for one
-label.
+A review lane (`board-lane`) runs `issue_list(repo, labels=["agent-review"], state="open")`
+oldest first, skipping held items, with `asked_by` set to the lane. Never review twice for
+one label.
 
 ## 1. Claim it
 
@@ -101,5 +97,4 @@ A milestone handoff review: read `handoff.md` first.
 1. `issue_labels(number, remove=["agent-review"], repo, profile)`.
 2. `item_report(repo, number, state="ready", note=<verdict and the comment's link>)`.
    A question only the person can answer: `board-needs-person` instead.
-3. `item_release(repo, number, done, left, next, project)` (pass `remaining` only on
-   servers whose schema has no `left`).
+3. `item_release(repo, number, done, left, next, project)` (`remaining` only if no `left`).
