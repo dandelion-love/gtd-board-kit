@@ -3,7 +3,7 @@ name: board-report
 description: Report progress on a claimed board item, renew or release its claim, or record a failure, through the gtd MCP server. Use at each milestone of work on a claimed issue, before a lease runs out, when work stops for any reason, and when handing an item to someone else.
 metadata:
   author: gtd-board-kit
-  version: 0.11.0
+  version: 0.11.1
 ---
 
 # Report on a claimed item
@@ -33,9 +33,10 @@ item_report(repo, number, state, note, links, project)
 - At `ready`, also keep the evidence on the issue as
   `.gtd/kit/knowledge/model/evidence-places.md` says: a `link` artifact for the PR or a
   published doc, a `generic` one for a report (`issue_artifact_create`, when offered;
-  a name has no `#` or `:`). Tick each criterion whose evidence passes, with a link to
-  the proof on its line (a permalink at the head commit, plus `PR #n AC2 row`); leave a
-  failing one empty with the reason. The `ready` note is for a person: what is
+  a name has no `#` or `:`). Tick each criterion whose evidence passes with an explicit
+  `Evidence: <url or #PR>` pointer on its line (for example, `Evidence: PR #n AC2 row` or a
+  commit permalink) so `stale_done`/`item_close_done` recognizes it; leave a failing one
+  empty with the reason. The `ready` note is for a person: what is
   delivered, the one action asked, what is not done, choices you made
   and their undo. The issue must speak for itself
   (`.gtd/kit/knowledge/model/self-reviewable-items.md`).

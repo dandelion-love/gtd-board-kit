@@ -3,7 +3,7 @@ name: board-decompose
 description: Decompose an epic or outcome into stories, or a story into steps, through the gtd MCP server. Proposes work for a person to promote; never makes work agent-ready.
 metadata:
   author: gtd-board-kit
-  version: 0.7.0
+  version: 0.7.1
 ---
 
 # Decompose work into stories and steps
@@ -74,15 +74,21 @@ alongside a native link (step 5). A spike states its timebox and the question it
 
 For each story, in dependency order:
 
-1. `capture(title, note=<body>, repo, labels=["agent-proposed"], profile)`.
-2. Kind: `issue_type_set(number, issue_type=<Kind's type name>)`. A repo without Issue
-   Types uses a `kind:<kind>` label through `issue_labels` instead, never both.
-3. `sub_issue_add(parent=<epic>, child=<number>, repo)`.
+1. `capture(title, note=<body>, repo, labels=["agent-proposed"], profile)` (if the server's
+   `capture` accepts `issue_type`, `parent`, `milestone` and `fields`, you may pass them in
+   one call; Kind names belong in `issue_type`, never in `labels`).
+2. Kind (strictly before `sub_issue_add`): `issue_type_set(number, issue_type=<Kind's type
+   name>)`. A repo without Issue Types uses a `kind:<kind>` label through `issue_labels`
+   instead, never both.
+3. `sub_issue_add(parent=<epic>, child=<number>, repo)` — only after step 2 sets the child's
+   Kind, or an epic refuses an untyped child.
 4. Each dependency: `issue_blocked_by_add(number, blocker, repo)`. Never make a cycle.
-5. With the Board level: `project_add_item`, then fill its fields with
-   `project_set_field` as `.gtd/kit/knowledge/model/board-fields.md` says: `Epic`,
-   `Size`, `Owns`, `Gates`, and `Lane`/`Priority`/`Target date` when known. A person's
-   value wins. Then do the same for the epic itself.
+5. With the Board level: call `project_get(project)` once to see which fields exist on this
+   board, then `project_add_item` and fill only fields that exist on the board with
+   `project_set_field` (using multi-field `fields={...}` when offered) as
+   `.gtd/kit/knowledge/model/board-fields.md` says (`Size`, `Priority`, `Target date`, plus
+   `Epic`/`Owns`/`Gates`/`Lane` only when `project_get` lists them). A person's value wins.
+   Then do the same for the epic itself.
 
 When every story is linked, fill the epic's Stories table with `issue_update`. An item
 a sync creates (an experiment from `experiment_record`) exists only once the sync runs
@@ -109,5 +115,6 @@ say in the report that readiness is unchecked.
     note="Approve the plan or comment changes")`, and the epic's `Gates` says
     `G1 open: add agent-ready to approve the plan`.
   - Three or fewer: no intent approval; the person adds `agent-ready` to each story.
-- `item_release(done=<stories created>, remaining=<open questions>, next="a person
-  promotes the stories")`. Comments asking for changes: claim again and revise.
+- `item_release(done=<stories created>, left=<open questions>, next="a person
+  promotes the stories")` (pass `remaining` only on servers whose schema has no `left`).
+  Comments asking for changes: claim again and revise.
